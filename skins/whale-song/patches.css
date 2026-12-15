@@ -170,3 +170,26 @@ body[data-ds-dark-theme] .aionui-menu-item:not(.aionui-menu-item-disabled):hover
   position: absolute;
   inset: 0;
 }
+
+/* 报告浮层、时间线、右侧停靠面板与通用弹窗使用高不透明度阅读面，避免底层文字透出；主对话背景保持原有通透。 */
+body {
+  --ws-reading-surface: #f0f6fcfc;
+  --ws-reading-raised: #e5f0f9fc;
+}
+body[data-ds-dark-theme] {
+  --ws-reading-surface: #12244cfc;
+  --ws-reading-raised: #172c58fc;
+}
+body [data-pane='details']::before {
+  background-color: var(--ws-reading-surface) !important;
+}
+body [data-dockkit-content],
+body [role='dialog'],
+body [aria-modal='true'],
+body .dsh-timeline,
+body .timeline-summary {
+  background-color: var(--ws-reading-surface) !important;
+}
+body .timeline-task-card {
+  background-color: var(--ws-reading-raised) !important;
+}

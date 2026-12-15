@@ -1425,7 +1425,7 @@ body [data-dockkit-surface] {
   font-family: var(--xh-mono);
 }
 body [data-dockkit-content] {
-  background-color: #081a3c57 !important;
+  background-color: #081a3cfc !important;
   box-shadow: inset 1px 0 0 #1f4c8e8c;
 }
 
@@ -1827,5 +1827,26 @@ body [data-composer-stats],
 body [data-composer-stats] span {
   color: #b7cce3;
   -webkit-text-fill-color: #b7cce3;
+}
+
+/* ── 可读性：报告浮层、时间线、停靠面板与弹窗 ───────────────────────────────
+   这些二级界面原本继承几乎透明的底色，叠在星海视频与底层会话文字上会重影。
+   将阅读面统一到深海夜色的高不透明度版本；主对话区与背景仍保持原有通透。 */
+body {
+  --xh-surface-solid: #081a3cfc;
+  --xh-surface-raised: #122a55fc;
+}
+body [data-pane='details']::before {
+  background-color: var(--xh-surface-solid) !important;
+}
+body [data-dockkit-content],
+body [role='dialog'],
+body [aria-modal='true'],
+body .dsh-timeline,
+body .timeline-summary {
+  background-color: var(--xh-surface-solid) !important;
+}
+body .timeline-task-card {
+  background-color: var(--xh-surface-raised) !important;
 }
 
