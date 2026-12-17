@@ -1323,7 +1323,7 @@ body [data-dockkit-surface] {
   font-family: var(--ff-mono);
 }
 body [data-dockkit-content] {
-  background-color: #0a102057 !important;
+  background-color: #0a1020fc !important;
   box-shadow: inset 1px 0 0 #1e3a6b8c;
 }
 
@@ -1587,5 +1587,27 @@ body [data-slot='sidebar.brand.name'] > * > span:last-child {
   box-shadow: none;
   color: transparent;
   -webkit-text-fill-color: transparent;
+}
+
+/* ── 14 · 二级界面可读性：浮层与停靠面板使用接近不透明的底色 ────────────────
+   时间线的报告详情、右侧停靠面板和弹窗叠在亮画面上时，原来的薄玻璃会让底层
+   正文与视频纹理透出，正文互相重影。这里只加强这些阅读面，不遮住主对话区的背景。
+   底色沿用配色里的夜蓝；约 99% 不透明度保留一丝玻璃感，同时压住底层干扰。 */
+body {
+  --ff-surface-solid: #0a1020fc;
+  --ff-surface-raised: #142847fc;
+}
+body [data-pane='details']::before {
+  background-color: var(--ff-surface-solid) !important;
+}
+body [data-dockkit-content],
+body [role='dialog'],
+body [aria-modal='true'],
+body .dsh-timeline,
+body .timeline-summary {
+  background-color: var(--ff-surface-solid) !important;
+}
+body .timeline-task-card {
+  background-color: var(--ff-surface-raised) !important;
 }
 

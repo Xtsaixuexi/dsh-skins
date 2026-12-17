@@ -1,0 +1,529 @@
+/* Ink & Celadon · zeusxx · MIT
+   Palette adapted from OnePage by ivaneye (MIT). See NOTICE in the Workshop or the bundled OnePage license in standalone releases. */
+
+:root {
+  color: #3d3730;
+  background-color: #f3efe7;
+}
+
+body[data-ds-dark-theme] {
+  color: #cfc7bd;
+  background-color: #211e1d;
+}
+
+/* ---------- L1: 浅色 · 暖白纸张 ---------- */
+:root {
+  /* 背景层级（纸张由深到浅：工作区底 → 面板 → 卡片） */
+  --dsw-alias-bg-base: #faf7f1;
+  --dsw-alias-bg-layer-1: #f3efe7;
+  --dsw-alias-bg-layer-2: #efeae1;
+  --dsw-alias-bg-layer-3: #eae5db;
+  --dsw-alias-bg-mask-1: #3d37300d;
+  --dsw-alias-bg-mask-2: #3d373008;
+  --dsw-alias-bg-mask-3: #3d37301f;
+  --dsw-alias-bg-mask-photo: #f8f5efe6;
+  --dsw-alias-bg-module-platform: #f3efe7;
+  --dsw-alias-bg-multi-select: #e6dfd2;
+  --dsw-alias-bg-overlay: #f8f5eff2;
+  --dsw-alias-bg-skeleton: #3d37300f;
+
+  /* 边框（暖棕灰，随层级加深） */
+  --dsw-alias-border-inverted: #faf7f1cc;
+  --dsw-alias-border-inverted2: #faf7f1e6;
+  --dsw-alias-border-l1: #3d373015;
+  --dsw-alias-border-l2: #3d373020;
+  --dsw-alias-border-l2-darkmode-thin: #3d37301a;
+  --dsw-alias-border-l3: #3d373035;
+  --dsw-alias-border-l4: #3d373050;
+
+  /* 品牌与强调（深青 #0e6e63） */
+  --dsw-alias-brand-primary: #0e6e63;
+  --dsw-alias-brand-primary-invert: #ffffff;
+  --dsw-alias-brand-primary-new-colorprimary-new-color: #0e6e63;
+  --dsw-alias-brand-text: #0b574e;
+
+  --dsw-alias-button-contrast-fill: #221D18;
+  --dsw-alias-button-elevated-fill: #ffffff;
+  --dsw-alias-button-floating-fill: #ffffff;
+  --dsw-alias-button-floating-hover: #f3efe7;
+  --dsw-alias-button-ghost-active-border: #0e6e6366;
+  --dsw-alias-button-ghost-active-fill: #0e6e6326;
+  --dsw-alias-button-ghost-active-hover: #0e6e6340;
+  --dsw-alias-button-info-fill: #0e6e63;
+  --dsw-alias-button-info-hover: #0f7d70;
+  --dsw-alias-button-primary-dimmed: rgba(34,29,24,.30);
+  --dsw-alias-button-primary-fill: #221D18;
+  --dsw-alias-button-primary-hover: #3A3226;
+  --dsw-alias-button-tool-bar-fill: #0e6e6380;
+  --dsw-alias-button-tool-bar-fill-invisible: #0e6e635c;
+  --dsw-alias-button-tool-bar-hover: #0e6e6399;
+
+  /* 交互态 */
+  --dsw-alias-interactive-bg-active: #0e6e6324;
+  --dsw-alias-interactive-bg-hover: #3d37300d;
+  --dsw-alias-interactive-bg-hover-accent: #0e6e6326;
+  --dsw-alias-interactive-bg-hover-danger: rgba(226,131,110,.12);
+  --dsw-alias-interactive-bg-hover-solid: #eae5db;
+
+  /* 文字层级（次级比三级深，层级同官方） */
+  --dsw-alias-label-primary: #3d3730;
+  --dsw-alias-label-primary-dimmed: #6d665b;
+  --dsw-alias-label-primary-foreground: #F7EFDD;
+  --dsw-alias-label-primary-inverted: #faf7f1;
+  --dsw-alias-label-secondary: #5f574c;
+  --dsw-alias-label-tertiary: #857d70;
+  --dsw-alias-label-caption: #a09883;
+  --dsw-alias-label-dimmed: #b8b0a2;
+
+  --dsw-alias-markdown-code-block: #ece6da;
+  --dsw-alias-markdown-code-block-banner: #ece6da;
+  --dsw-alias-markdown-citation: #efeae1a8;
+  --dsw-alias-markdown-inline-code: #efeae1a8;
+  --dsw-alias-markdown-tag: #efeae1a8;
+  --dsw-alias-markdown-placeholder: #f3efe7b0;
+  --dsw-alias-markdown-code-segment-selected: #ffffffd9;
+  --dsw-alias-markdown-code-segment-unselected: #efeae1a8;
+
+  /* 滚动条 */
+  --dsw-alias-scrollbar-bg-l1: #e2dcd0;
+  --dsw-alias-scrollbar-bg-l2: #e2dcd0;
+  --dsw-alias-scrollbar-hover-l1: #c0b8ab;
+  --dsw-alias-scrollbar-hover-l2: #c0b8ab;
+
+  /* 状态色 */
+  --dsw-alias-state-business-primary: #0e6e63;
+  --dsw-alias-state-business-tertiary: #dce8e5;
+  --dsw-alias-state-error-primary: #B3372C;
+  --dsw-alias-state-error-secondary: #B3372C;
+  --dsw-alias-state-success-primary: #016934;
+  --dsw-alias-state-success-secondary: #016934;
+  --dsw-alias-state-success-tertiary: rgba(149,169,77,.20);
+  --dsw-alias-state-warn-label: #A84500;
+  --dsw-alias-state-warn-primary: #A84500;
+  --dsw-alias-state-warn-secondary: #A84500;
+  --dsw-alias-state-warn-tertiary: rgba(254,89,0,.15);
+
+  /* 浮层（toast 用强调深青；tooltip 保持便签质感但换成暖奶油色） */
+  --dsw-alias-toast-bg: #0e6e63;
+
+  /* 组件特定 */
+  --dsw-specific-bubble: #f3efe7;
+  --dsw-specific-bubble-highlight: #e6dfd2;
+
+  --ic-bubble-bg: color-mix(in srgb, var(--dsw-alias-button-primary-fill) 86%, var(--dsw-alias-bg-layer-1));
+  --ic-bubble-fg: var(--dsw-alias-label-primary-foreground);
+  --ic-bubble-link: #94d5c4;
+  --ic-bubble-original-bg: #2f2a26;
+  --ic-bubble-original-fg: #f5ebdc;
+  --ic-bubble-original-muted: #c3b9ad;
+  --ic-bubble-block-bg: #1a1817;
+  --ic-bubble-code-bg: #294640;
+  --ic-bubble-code-fg: #b0e7d8;
+  --dsw-specific-input-major: #ffffff;
+  --dsw-specific-login-input: #ffffff;
+  --dsw-specific-menu: #f8f5eff5;
+  --dsw-specific-selector: #f3efe7e6;
+  --dsw-specific-sidebar-fill: #f3efe7;
+  --dsw-specific-sidebar-nav-item-active: #eae5db;
+  --dsw-specific-sidebar-nav-item-active-accent: #0e6e6366;
+  --dsw-specific-sidebar-nav-item-hover: #efeae1;
+  --dsw-specific-tip: #f3efe7;
+
+  /* Diff 视图与预览 */
+  --dsw-alias-bg-layer-4: #e6dfd2;
+  --dsw-alias-bg-document-preview: #ffffff;
+  --dsw-alias-label-document-preview: #5f574c;
+  --dsw-alias-bg-mask-drop: #3d373040;
+  --dsw-alias-code-diff-added: #016934;
+  --dsw-alias-code-diff-deleted: #B3372C;
+  --dsw-alias-file-diff-added-bg: rgba(149,169,77,.20);
+  --dsw-alias-file-diff-added-gutter: rgba(149,169,77,.12);
+  --dsw-alias-file-diff-added-marker: #016934;
+  --dsw-alias-file-diff-deleted-bg: rgba(226,131,110,.20);
+  --dsw-alias-file-diff-deleted-gutter: rgba(226,131,110,.12);
+  --dsw-alias-file-diff-deleted-marker: #B3372C;
+  --dsw-alias-label-error: #B3372C;
+  --dsw-alias-state-idle-primary: #857d70;
+
+  /* 附加：链接与阴影（暖色投影） */
+  --dsw-alias-link: #0e6e63;
+  --dsw-alias-label-primary-bluish: #3d3730;
+  --dsw-shadow-lv1: 0 1px 3px #3d373014, 0 1px 2px #3d37300d;
+  --dsw-shadow-lv2: 0 4px 12px #3d37301a, 0 2px 4px #3d37300d;
+  --dsw-shadow-lv3: 0 12px 32px #3d373024, 0 4px 8px #3d373014;
+  --dsw-elevation-stroke-color: #3d37301a;
+}
+
+/* Tooltip tokens must override the host's body declarations. */
+body {
+  --dsw-alias-tooltip-bg: #f7f0dd;
+  --dsw-alias-tooltip-label: #3d3730;
+  --dsw-alias-tooltip-fg: var(--dsw-alias-tooltip-label);
+}
+
+/* ---------- L1: 暗色 · 暖棕·冷锚 ---------- */
+body[data-ds-dark-theme] {
+  /* 背景层级（#262322 逐级 +3%/5%/8% 白） */
+  --dsw-alias-bg-base: #262322;
+  --dsw-alias-bg-layer-1: #2b2725;
+  --dsw-alias-bg-layer-2: #2f2b29;
+  --dsw-alias-bg-layer-3: #34302e;
+  --dsw-alias-bg-mask-1: #0000008c;
+  --dsw-alias-bg-mask-2: #0000004d;
+  --dsw-alias-bg-mask-3: #00000099;
+  --dsw-alias-bg-mask-photo: #1a1817e6;
+  --dsw-alias-bg-module-platform: #2b2725;
+  --dsw-alias-bg-multi-select: #34302ecc;
+  --dsw-alias-bg-overlay: #2b2725f2;
+  --dsw-alias-bg-skeleton: #ffffff0f;
+
+  /* 边框（浅暖灰透明度分层，暗色下用亮色描边） */
+  --dsw-alias-border-inverted: #262322cc;
+  --dsw-alias-border-inverted2: #262322e6;
+  --dsw-alias-border-l1: #cfc7bd1a;
+  --dsw-alias-border-l2: #cfc7bd26;
+  --dsw-alias-border-l2-darkmode-thin: #cfc7bd1f;
+  --dsw-alias-border-l3: #cfc7bd3d;
+  --dsw-alias-border-l4: #cfc7bd57;
+
+  /* 品牌与强调（浅青 #6db3a3 冷锚） */
+  --dsw-alias-brand-primary: #6db3a3;
+  --dsw-alias-brand-primary-invert: #1e1c1b;
+  --dsw-alias-brand-primary-new-colorprimary-new-color: #6db3a3;
+  --dsw-alias-brand-text: #8cc5b8;
+
+  --dsw-alias-button-contrast-fill: #CFC7BD;
+  --dsw-alias-button-elevated-fill: #2f2b29;
+  --dsw-alias-button-floating-fill: #242120;
+  --dsw-alias-button-floating-hover: #34302e;
+  --dsw-alias-button-ghost-active-border: #6db3a366;
+  --dsw-alias-button-ghost-active-fill: #6db3a32e;
+  --dsw-alias-button-ghost-active-hover: #6db3a345;
+  --dsw-alias-button-info-fill: #568e81;
+  --dsw-alias-button-info-hover: #6db3a3;
+  --dsw-alias-button-primary-dimmed: rgba(207,199,189,.35);
+  --dsw-alias-button-primary-fill: #CFC7BD;
+  --dsw-alias-button-primary-hover: #E0D8CA;
+  --dsw-alias-button-tool-bar-fill: #6db3a380;
+  --dsw-alias-button-tool-bar-fill-invisible: #6db3a35c;
+  --dsw-alias-button-tool-bar-hover: #6db3a399;
+
+  /* 交互态 */
+  --dsw-alias-interactive-bg-active: #6db3a326;
+  --dsw-alias-interactive-bg-hover: #ffffff10;
+  --dsw-alias-interactive-bg-hover-accent: #6db3a32e;
+  --dsw-alias-interactive-bg-hover-danger: rgba(226,131,110,.12);
+  --dsw-alias-interactive-bg-hover-solid: #34302e;
+
+  /* 文字层级 */
+  --dsw-alias-label-primary: #cfc7bd;
+  --dsw-alias-label-primary-dimmed: #b5ada1;
+  --dsw-alias-label-primary-foreground: #1e1c1b;
+  --dsw-alias-label-primary-inverted: #1e1c1b;
+  --dsw-alias-label-secondary: #b1a99e;
+  --dsw-alias-label-tertiary: #948d83;
+  --dsw-alias-label-caption: #8a8378;
+  --dsw-alias-label-dimmed: #6f6960;
+
+  --dsw-alias-markdown-code-block: #1a1817;
+  --dsw-alias-markdown-code-block-banner: #1a1817;
+  --dsw-alias-markdown-citation: #2b2725a8;
+  --dsw-alias-markdown-inline-code: #2b2725a8;
+  --dsw-alias-markdown-tag: #2b2725a8;
+  --dsw-alias-markdown-placeholder: #211e1d99;
+  --dsw-alias-markdown-code-segment-selected: #34302ecc;
+  --dsw-alias-markdown-code-segment-unselected: #211e1d99;
+
+  /* 滚动条 */
+  --dsw-alias-scrollbar-bg-l1: #3a3532;
+  --dsw-alias-scrollbar-bg-l2: #3a3532;
+  --dsw-alias-scrollbar-hover-l1: #6b665e;
+  --dsw-alias-scrollbar-hover-l2: #6b665e;
+
+  /* 状态色 */
+  --dsw-alias-state-business-primary: #6db3a3;
+  --dsw-alias-state-business-tertiary: #33413d;
+  --dsw-alias-state-error-primary: #E98872;
+  --dsw-alias-state-error-secondary: #E98872;
+  --dsw-alias-state-success-primary: #45A878;
+  --dsw-alias-state-success-secondary: #45A878;
+  --dsw-alias-state-success-tertiary: rgba(149,169,77,.20);
+  --dsw-alias-state-warn-label: #FA8A45;
+  --dsw-alias-state-warn-primary: #FA8A45;
+  --dsw-alias-state-warn-secondary: #FA8A45;
+  --dsw-alias-state-warn-tertiary: rgba(254,89,0,.15);
+
+  /* 浮层 */
+  --dsw-alias-toast-bg: #4a8a7d;
+  --dsw-alias-tooltip-bg: #f2ead4;
+  --dsw-alias-tooltip-label: #3a3531;
+  --dsw-alias-tooltip-fg: var(--dsw-alias-tooltip-label);
+
+  /* 组件特定 */
+  --dsw-specific-bubble: #2b2725;
+  --dsw-specific-bubble-highlight: #34302e;
+
+  --ic-bubble-bg: color-mix(in srgb, var(--dsw-alias-button-primary-fill) 94%, var(--dsw-alias-bg-layer-1));
+  --ic-bubble-fg: var(--dsw-alias-label-primary-foreground);
+  --ic-bubble-link: #074f47;
+  --ic-bubble-original-bg: #e3dcd2;
+  --ic-bubble-original-fg: #302b26;
+  --ic-bubble-original-muted: #5b534b;
+  --ic-bubble-code-bg: #b4cabe;
+  --ic-bubble-code-fg: #064e45;
+  --dsw-specific-input-major: #211e1d;
+  --dsw-specific-login-input: #211e1d;
+  --dsw-specific-menu: #242120f5;
+  --dsw-specific-selector: #2b2725e6;
+  --dsw-specific-sidebar-fill: #242120;
+  --dsw-specific-sidebar-nav-item-active: #34302e;
+  --dsw-specific-sidebar-nav-item-active-accent: #6db3a366;
+  --dsw-specific-sidebar-nav-item-hover: #2b2725;
+  --dsw-specific-tip: #242120;
+
+  /* Diff 视图与预览 */
+  --dsw-alias-bg-layer-4: #3a3532;
+  --dsw-alias-bg-document-preview: #211e1d;
+  --dsw-alias-label-document-preview: #b1a99e;
+  --dsw-alias-bg-mask-drop: #000000a6;
+  --dsw-alias-code-diff-added: #45A878;
+  --dsw-alias-code-diff-deleted: #E98872;
+  --dsw-alias-file-diff-added-bg: rgba(149,169,77,.20);
+  --dsw-alias-file-diff-added-gutter: rgba(149,169,77,.12);
+  --dsw-alias-file-diff-added-marker: #45A878;
+  --dsw-alias-file-diff-deleted-bg: rgba(226,131,110,.20);
+  --dsw-alias-file-diff-deleted-gutter: rgba(226,131,110,.12);
+  --dsw-alias-file-diff-deleted-marker: #E98872;
+  --dsw-alias-label-error: #E98872;
+  --dsw-alias-state-idle-primary: #948d83;
+
+  /* 附加：链接与阴影 */
+  --dsw-alias-link: #6db3a3;
+  --dsw-alias-label-primary-bluish: #cfc7bd;
+  --dsw-shadow-lv1: 0 1px 3px #00000040, 0 1px 2px #00000033;
+  --dsw-shadow-lv2: 0 4px 12px #0000004d, 0 2px 4px #00000033;
+  --dsw-shadow-lv3: 0 12px 32px #00000066, 0 4px 8px #00000040;
+  --dsw-elevation-stroke-color: #ffffff1a;
+}
+
+/* ---------- L2: 精修 ---------- */
+
+/* 纸质滚动条 */
+body::-webkit-scrollbar { width: 10px; height: 10px; }
+body::-webkit-scrollbar-track { background: #f3efe7; }
+body::-webkit-scrollbar-corner { background: #f3efe7; }
+body::-webkit-scrollbar-thumb {
+  background: #d8cfbf;
+  border: 2px solid #f3efe7;
+  border-radius: 5px;
+}
+body::-webkit-scrollbar-thumb:hover { background: #b3a896; }
+
+body[data-ds-dark-theme]::-webkit-scrollbar-track,
+body[data-ds-dark-theme]::-webkit-scrollbar-corner { background: #262322; }
+body[data-ds-dark-theme]::-webkit-scrollbar-thumb {
+  background: #4a443f;
+  border-color: #262322;
+}
+body[data-ds-dark-theme]::-webkit-scrollbar-thumb:hover { background: #6b665e; }
+
+/* 选区：深青 / 浅青 */
+body::selection { color: #fff; background: #0e6e63; }
+body[data-ds-dark-theme]::selection { color: #1e1c1b; background: #6db3a3; }
+
+body[data-ds-dark-theme] :focus-visible {
+  outline-color: var(--dsw-alias-state-business-primary);
+}
+
+/* 对话框：暖色描边 + 磨砂 */
+[data-dsh-part="dialog"] {
+  backdrop-filter: blur(14px);
+  border-color: #3d37302e;
+}
+body[data-ds-dark-theme] [data-dsh-part="dialog"] {
+  border-color: #cfc7bd26;
+}
+
+:root {
+  /* 强调与 hover（深青系） */
+  --dsw-alias-accent-primary: #0e6e63;
+  --dsw-alias-accent-primary-bg: #0e6e6314;
+  --dsw-alias-accent-primary-hover: #0f7d70;
+  --dsw-alias-interactive-text-hover: #0b574e;
+  --dsw-alias-bg-hover: #3d37300d;
+  --dsw-alias-bg-brand: #0e6e630f;
+  --dsw-alias-brand-primary-soft: #dce8e5;
+  --dsw-alias-brand-primary-softer: #eef4f2;
+  --dsw-alias-turn-trigger-bg: #0e6e630d;
+  --dsw-alias-turn-trigger-bg-hover: #0e6e6326;
+
+  /* 填充与表面（纸色梯度 + 亮面） */
+  --dsw-alias-bg-l1: #f8f5ef;
+  --dsw-alias-fill-l1: #f3efe7;
+  --dsw-alias-fill-l2: #efeae1;
+  --dsw-alias-fill-l3: #eae5db;
+  --dsw-alias-fill-tertiary: #f3efe7;
+  --dsw-alias-fill-tsp-secondary: #3d37300d;
+  --dsw-alias-surface-l1: #faf7f1;
+  --dsw-alias-separator-primary: #3d373015;
+  --dsw-alias-border-default: #3d373020;
+  --dsw-alias-border-subtle: #3d373015;
+
+  /* 状态底色 */
+  --dsw-alias-bg-danger: rgba(226,131,110,.20);
+  --dsw-alias-bg-warning: rgba(254,89,0,.15);
+
+  /* 文字补级 */
+  --dsw-alias-label-quaternary: #a09883;
+  --dsw-alias-label-danger: #B3372C;
+  --dsw-alias-label-on-danger: #ffffff;
+  --dsw-alias-label-on-primary: #F7EFDD;
+  --dsw-alias-label-deep-diving: #B4214D;
+  --dsw-alias-label-deep-diving-shimmer: #B4214D;
+  --dsw-alias-text-danger: #B3372C;
+  --dsw-alias-menu-icon: #5f574c;
+
+  --dsw-alias-state-business-secondary: #0b574e;
+  --dsw-alias-state-danger: #B3372C;
+  --dsw-alias-state-danger-primary: #B3372C;
+  --dsw-alias-state-danger-tertiary: rgba(226,131,110,.20);
+  --dsw-alias-state-error-tertiary: rgba(226,131,110,.20);
+  --dsw-alias-state-info-primary: #1F6E93;
+  --dsw-alias-state-ok-primary: #016934;
+  --dsw-alias-state-warning-primary: #A84500;
+  --dsw-alias-state-warning-tertiary: rgba(254,89,0,.15);
+  --dsw-alias-status-danger: #B3372C;
+
+  --dsw-alias-state-success-fill: #95A94D;
+  --dsw-alias-state-warn-fill: #FE5900;
+  --dsw-alias-state-error-fill: #E2836E;
+  --dsw-alias-state-info-fill: #6BCEF1;
+  /* 缺失的 tint 状态底（对齐 bg-danger/bg-warning 命名） */
+  --dsw-alias-bg-success: rgba(149,169,77,.20);
+  --dsw-alias-bg-info: rgba(107,206,241,.18);
+
+  --dsw-alias-settings-card-fill: #faf7f1;
+  --dsw-alias-settings-card-stroke: #3d373015;
+  --dsw-menu-surface-fill: #f8f5eff7;
+
+  /* 0.2.0 新阴影/聚焦 */
+  --dsw-elevation-soft: 0 1px 3px #3d373014, 0 1px 2px #3d37300d;
+  --dsw-elevation-panel: 0 4px 12px #3d37301a, 0 2px 4px #3d37300d;
+  --dsw-elevation-prominent: 0 12px 32px #3d373024, 0 4px 8px #3d373014;
+  --dsw-elevation-stroke: #3d37301a;
+  --dsw-focus-ring-color: #0e6e63;
+
+  --dsw-hovercard-bg: #fdfbf7;
+  --dsw-alias-switch-thumb: #ffffff;
+  --dsw-alias-tooltip-key-bg: #0e6e631a;
+  --dsw-alias-toast-label: #ffffff;
+  --dsw-alias-menu-group-header-fill: #f3efe7;
+  --dsw-alias-label-shimmer: #0b574e;
+  --dsw-focus-ring-width: 2px;
+}
+
+body[data-ds-dark-theme] {
+
+  --dsw-alias-accent-primary: #6db3a3;
+  --dsw-alias-accent-primary-bg: #6db3a314;
+  --dsw-alias-accent-primary-hover: #8cc5b8;
+  --dsw-alias-interactive-text-hover: #8cc5b8;
+  --dsw-alias-bg-hover: #ffffff10;
+  --dsw-alias-bg-brand: #6db3a30f;
+  --dsw-alias-brand-primary-soft: #33413d;
+  --dsw-alias-brand-primary-softer: #2a3632;
+  --dsw-alias-turn-trigger-bg: #6db3a30d;
+  --dsw-alias-turn-trigger-bg-hover: #6db3a32e;
+
+  /* 填充与表面（暖棕梯度） */
+  --dsw-alias-bg-l1: #2f2b29;
+  --dsw-alias-fill-l1: #2b2725;
+  --dsw-alias-fill-l2: #2f2b29;
+  --dsw-alias-fill-l3: #34302e;
+  --dsw-alias-fill-tertiary: #2b2725;
+  --dsw-alias-fill-tsp-secondary: #ffffff10;
+  --dsw-alias-surface-l1: #34302e;
+  --dsw-alias-separator-primary: #cfc7bd1a;
+  --dsw-alias-border-default: #cfc7bd26;
+  --dsw-alias-border-subtle: #cfc7bd1a;
+
+  /* 状态底色 */
+  --dsw-alias-bg-danger: rgba(226,131,110,.20);
+  --dsw-alias-bg-warning: rgba(254,89,0,.15);
+
+  /* 文字补级 */
+  --dsw-alias-label-quaternary: #8a8378;
+  --dsw-alias-label-danger: #E98872;
+  --dsw-alias-label-on-danger: #1e1c1b;
+  --dsw-alias-label-on-primary: #1e1c1b;
+  --dsw-alias-label-deep-diving: #E06A92;
+  --dsw-alias-label-deep-diving-shimmer: #E06A92;
+  --dsw-alias-text-danger: #E98872;
+  --dsw-alias-menu-icon: #b1a99e;
+
+  /* 新状态色系 */
+  --dsw-alias-state-business-secondary: #8cc5b8;
+  --dsw-alias-state-danger: #E98872;
+  --dsw-alias-state-danger-primary: #E98872;
+  --dsw-alias-state-danger-tertiary: rgba(226,131,110,.20);
+  --dsw-alias-state-error-tertiary: rgba(226,131,110,.20);
+  --dsw-alias-state-info-primary: #74C7E8;
+  --dsw-alias-state-ok-primary: #45A878;
+  --dsw-alias-state-warning-primary: #FA8A45;
+  --dsw-alias-state-warning-tertiary: rgba(254,89,0,.15);
+  --dsw-alias-status-danger: #E98872;
+  --dsw-alias-state-success-fill: #95A94D;
+  --dsw-alias-state-warn-fill: #FE5900;
+  --dsw-alias-state-error-fill: #E2836E;
+  --dsw-alias-state-info-fill: #6BCEF1;
+  /* 缺失的 tint 状态底（对齐 bg-danger/bg-warning 命名） */
+  --dsw-alias-bg-success: rgba(149,169,77,.20);
+  --dsw-alias-bg-info: rgba(107,206,241,.18);
+
+  /* 设置卡片与菜单浮层 */
+  --dsw-alias-settings-card-fill: #2b2725;
+  --dsw-alias-settings-card-stroke: #cfc7bd1a;
+  --dsw-menu-surface-fill: #242120f7;
+
+  /* 0.2.0 新阴影/聚焦 */
+  --dsw-elevation-soft: 0 1px 3px #00000040, 0 1px 2px #00000033;
+  --dsw-elevation-panel: 0 4px 12px #0000004d, 0 2px 4px #00000033;
+  --dsw-elevation-prominent: 0 12px 32px #00000066, 0 4px 8px #00000040;
+  --dsw-elevation-stroke: #ffffff1a;
+  --dsw-focus-ring-color: #6db3a3;
+  --dsw-hovercard-bg: #2b2725;
+  --dsw-alias-switch-thumb: #cfc7bd;
+  --dsw-alias-tooltip-key-bg: #6db3a326;
+  --dsw-alias-toast-label: #1e1c1b;
+  --dsw-alias-menu-group-header-fill: #242120;
+  --dsw-alias-label-shimmer: #8cc5b8;
+  --dsw-focus-ring-width: 2px;
+}
+
+/* Local font preferences. DSH user overrides still take priority. */
+:root {
+  --dsh-font-family-text-default:'Anthropic Sans Web Text','Noto Sans SC','Source Han Sans SC',-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Helvetica Neue',Helvetica,Arial,sans-serif;
+  --dsh-font-family-code-default:'Maple Mono NF CN','Anthropic Mono Variable','Source Han Sans SC',ui-monospace,'SF Mono','JetBrains Mono','Fira Code',Consolas,'Liberation Mono',Menlo,Courier,monospace;
+}
+
+:root {
+  --dsw-font-family:'Anthropic Sans Web Text','Noto Sans SC','Source Han Sans SC',-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Helvetica Neue',Helvetica,Arial,sans-serif;
+  --dsw-font-serif:'Anthropic Serif Web Text',Georgia,'Times New Roman','Noto Serif SC','Source Han Serif SC','Songti SC','SimSun',serif;
+  --ds-font-family-code:'Maple Mono NF CN','Anthropic Mono Variable','Source Han Sans SC',ui-monospace,'SF Mono','JetBrains Mono','Fira Code',Consolas,'Liberation Mono',Menlo,Courier,monospace;
+}
+body {
+  --dsw-font-markdown-h1-font-family:var(--dsw-font-serif);
+  --dsw-font-markdown-h2-font-family:var(--dsw-font-serif);
+  --dsw-font-markdown-h3-font-family:var(--dsw-font-serif);
+  --dsw-font-markdown-h4-font-family:var(--dsw-font-serif);
+  --dsw-font-markdown-base-font-family:var(--dsw-font-serif);
+  --dsw-font-markdown-base-strong-font-family:var(--dsw-font-serif);
+  --dsw-font-markdown-base-italic-font-family:var(--dsw-font-serif);
+  --dsw-font-markdown-base-strong-italic-font-family:var(--dsw-font-serif);
+  --dsw-font-markdown-table-font-family:var(--dsw-font-serif);
+  --dsw-font-markdown-table-head-font-family:var(--dsw-font-serif);
+  --dsw-font-markdown-small-font-family:var(--dsw-font-serif);
+  --dsw-font-markdown-small-strong-font-family:var(--dsw-font-serif);
+  --dsw-font-markdown-small-italic-font-family:var(--dsw-font-serif);
+  --dsw-font-markdown-small-strong-italic-font-family:var(--dsw-font-serif);
+}

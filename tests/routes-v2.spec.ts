@@ -1,8 +1,3 @@
-/**
- * v2 route tests: real HTTP server over a fixture skin directory, covering
- * catalog, scoped stylesheet serving, patches/hooks 404s, asset containment,
- * and the active-skin selection roundtrip with the same-origin fence.
- */
 
 import { createHash } from 'node:crypto'
 import { createServer, request as httpRequest } from 'node:http'
@@ -88,7 +83,7 @@ async function call(
       res.on('end', () => {
         const text = Buffer.concat(chunks).toString('utf8')
         let jsonBody: any = null
-        try { jsonBody = JSON.parse(text) } catch { /* css/js bodies */ }
+        try { jsonBody = JSON.parse(text) } catch {   }
         resolveCall({ status: res.statusCode ?? 0, jsonBody, text, headers: res.headers })
       })
     })
@@ -114,8 +109,6 @@ function makeRoutes(overrides: Parameters<typeof makeSkinCenterV2Routes>[0] = {}
     loadCatalog: () => loadSkinCatalog({ builtinDir: builtin, userDir: join(root, 'user') }),
     activeStatePath: statePath,
     shippedSkinIds: () => new Set(['harbor', 'plain', 'patched', 'hooked', 'evil']),
-    // The asset-skin cases below are about the installed-only filter; a
-    // delegated row is a different kind of entry and has its own cases.
     listDelegatedSkins: () => [],
     ...overrides,
   })
@@ -178,7 +171,6 @@ describe('v2 catalog installed-only filter', () => {
 
 
 describe('v2 delegated-skin routes', () => {
-  /** One delegated row, as the registry builds it for a profile without it. */
   const row = (installed: boolean) => ({
     descriptor: {
       id: 'claude-style',
@@ -214,7 +206,6 @@ describe('v2 delegated-skin routes', () => {
     expect(delegated.manifest.delegated.package).toBe('dsh-claude-style')
     expect(delegated.manifest.delegated.installed).toBe(false)
     expect(delegated.manifest.delegated.handoffAttr).toBe('data-dsh-claude-style-handoff')
-    // And it carries no asset fields, so nothing tries to serve files for it
     expect(delegated.manifest.contributes).toBeUndefined()
     await server.close()
   })
@@ -340,7 +331,6 @@ describe('v2 hooks trust gate', () => {
     const res = await call(server.port, 'GET', `${SKIN_CENTER_V2_PREFIX}/skins/shady/hooks.mjs`)
     expect(res.status).toBe(403)
     expect(res.jsonBody.error).toBe('hooks-require-review')
-    // Its declarative parts still load.
     const css = await call(server.port, 'GET', `${SKIN_CENTER_V2_PREFIX}/skins/shady/stylesheet`)
     expect(css.status).toBe(200)
     await server.close()
@@ -503,6 +493,50 @@ describe('v2 asset route', () => {
     expect([404, 400]).toContain(res.status)
     await server.close()
   })
+
+  it('revalidates assets with the weak ETag and answers If-None-Match with 304', async () => {
+    writeFixtureSkin('harbor')
+    const server = await serve(makeRoutes())
+    const url = `${SKIN_CENTER_V2_PREFIX}/skins/harbor/assets/bg.png`
+    try {
+      const first = await call(server.port, 'GET', url)
+      expect(first.status).toBe(200)
+      expect(first.headers['cache-control']).toBe('no-cache')
+      const etag = first.headers.etag
+      expect(etag).toBeTypeOf('string')
+      expect(etag).toMatch(/^W\/"[0-9a-f]+-[0-9a-f]+"$/)
+      for (const sent of [String(etag), String(etag).replace(/^W\//, ''), '*']) {
+        const hit = await call(server.port, 'GET', url, { headers: { 'if-none-match': sent } })
+        expect(hit.status).toBe(304)
+        expect(hit.text).toBe('')
+        expect(hit.headers.etag).toBe(etag)
+        expect(hit.headers['cache-control']).toBe('no-cache')
+      }
+      const miss = await call(server.port, 'GET', url, { headers: { 'if-none-match': 'W/"deadbeef-0", "dead-beef"' } })
+      expect(miss.status).toBe(200)
+      const ranged = await call(server.port, 'GET', url, { headers: { range: 'bytes=1-2', 'if-none-match': String(etag) } })
+      expect(ranged.status).toBe(304)
+    } finally {
+      await server.close()
+    }
+  })
+
+  it('returns 200 with the new body when an asset changed under the old ETag', async () => {
+    writeFixtureSkin('harbor')
+    const server = await serve(makeRoutes())
+    const url = `${SKIN_CENTER_V2_PREFIX}/skins/harbor/assets/bg.png`
+    try {
+      const first = await call(server.port, 'GET', url)
+      const oldEtag = String(first.headers.etag)
+      writeFileSync(join(builtin, 'harbor', 'assets', 'bg.png'), Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0a, 0x0a]))
+      const stale = await call(server.port, 'GET', url, { headers: { 'if-none-match': oldEtag } })
+      expect(stale.status).toBe(200)
+      expect(stale.headers.etag).not.toBe(oldEtag)
+      expect(stale.headers['content-length']).toBe('6')
+    } finally {
+      await server.close()
+    }
+  })
 })
 
 describe('v2 active selection', () => {
@@ -525,16 +559,13 @@ describe('v2 active selection', () => {
   it('roundtrips background preferences with merge semantics (issue #996)', async () => {
     writeFixtureSkin('harbor')
     const server = await serve(makeRoutes())
-    // The v2 state starts without a background section.
     const initial = await call(server.port, 'GET', `${SKIN_CENTER_V2_PREFIX}/active`)
     expect(initial.jsonBody.background).toBeNull()
-    // A remote client persists background values without naming a skin.
     const set = await call(server.port, 'POST', `${SKIN_CENTER_V2_PREFIX}/active`, {
       body: { background: { backgroundOpacity: 100, backgroundBlurEmpty: 4, backgroundBlurContent: 5 } },
     })
     expect(set.status).toBe(200)
     expect(set.jsonBody.background).toEqual({ backgroundOpacity: 100, backgroundBlurEmpty: 4, backgroundBlurContent: 5 })
-    // A skin switch must not wipe the background section, and vice versa.
     const skin = await call(server.port, 'POST', `${SKIN_CENTER_V2_PREFIX}/active`, { body: { active: 'harbor' } })
     expect(skin.status).toBe(200)
     expect(skin.jsonBody.background).toEqual({ backgroundOpacity: 100, backgroundBlurEmpty: 4, backgroundBlurContent: 5 })
@@ -587,7 +618,6 @@ describe('v2 active selection', () => {
     await server.close()
   })
 })
-/** Raw-string POST for body-contract cases (call() serializes JSON objects). */
 async function postRaw(
   port: number,
   path: string,
@@ -611,7 +641,7 @@ async function postRaw(
         response.on('end', () => {
           const raw = Buffer.concat(chunks).toString('utf8')
           let body: Record<string, unknown> = {}
-          try { body = JSON.parse(raw) as Record<string, unknown> } catch { /* non-JSON */ }
+          try { body = JSON.parse(raw) as Record<string, unknown> } catch {   }
           resolve({ status: response.statusCode ?? 0, body })
         })
       },
@@ -671,23 +701,19 @@ describe('v2 uninstall route', () => {
       userDir: user,
     }))
 
-    // First activate it
     const actRes = await call(server.port, 'POST', `${SKIN_CENTER_V2_PREFIX}/active`, {
       body: { active: 'user-skin' },
     })
     expect(actRes.status).toBe(200)
     expect(actRes.jsonBody.active).toBe('user-skin')
 
-    // Uninstall it
     const res = await call(server.port, 'POST', `${SKIN_CENTER_V2_PREFIX}/skins/user-skin/uninstall`)
     expect(res.status).toBe(200)
     expect(res.jsonBody).toEqual({ ok: true, id: 'user-skin' })
 
-    // Active is reset to null
     const activeCheck = await call(server.port, 'GET', `${SKIN_CENTER_V2_PREFIX}/active`)
     expect(activeCheck.jsonBody.active).toBeNull()
 
-    // Skin is gone from catalog
     const catCheck = await call(server.port, 'GET', `${SKIN_CENTER_V2_PREFIX}/catalog`)
     expect(catCheck.jsonBody.skins.find((s: any) => s.manifest.id === 'user-skin')).toBeUndefined()
 
@@ -780,7 +806,6 @@ describe('v2 verify integrity route', () => {
   })
 
   it('automatically repairs tampered user skin during verify', async () => {
-    // Write mirror source for user-skin
     const mirror = join(root, 'mirror-skin')
     mkdirSync(mirror, { recursive: true })
     const manifestText = JSON.stringify({
@@ -801,7 +826,6 @@ describe('v2 verify integrity route', () => {
     mkdirSync(userDir, { recursive: true })
     writeFileSync(join(userDir, 'skin.json'), manifestText)
     writeFileSync(join(userDir, 'skin.css'), ':root { --dsw-alias-bg-base: #tampered; }')
-    // Provenance with correct hash for pristine, but file is tampered
     writeFileSync(join(userDir, 'dsh-market.provenance.json'), JSON.stringify({
       version: 1,
       source: 'https://dsh-market.com',
@@ -828,7 +852,6 @@ describe('v2 verify integrity route', () => {
     expect(res.jsonBody.issues).toBe(0)
     expect(res.jsonBody.valid).toBe(1)
 
-    // Check disk content
     expect(readFileSync(join(userDir, 'skin.css'), 'utf8')).toBe(':root { --dsw-alias-bg-base: #fff; }')
     await server.close()
   })
@@ -950,9 +973,20 @@ describe('v2 external wallpaper plugin route (issue #39)', () => {
     const media = await call(server.port, 'GET', '/api/skin-center/we/media/abc')
 
     // Then nothing serves them, so a stale bookmark cannot reach a removed
-    // implementation
     expect(inventory.status).toBe(404)
     expect(media.status).toBe(404)
     await server.close()
+  })
+
+  it('declares auth anonymous on every skin-center v2 route so the plugin owns its guard', () => {
+    // Given the v2 route table registered with the host webserver
+    const routes = makeRoutes()
+
+    // When each route's auth policy is inspected
+    // Then every route explicitly opts into anonymous instead of inheriting the
+    expect(routes.length).toBeGreaterThan(0)
+    for (const route of routes) {
+      expect(route.auth, route.path).toBe('anonymous')
+    }
   })
 })

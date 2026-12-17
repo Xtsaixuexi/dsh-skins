@@ -1,0 +1,329 @@
+/* Ink & Celadon · component styles · MIT
+   The skin center scopes every selector to the selected skin.
+   :where keeps inline code below the inverted user bubble in dark mode. */
+[class*='_markdown'] { font-family:'HarmonyOS Sans SC','Noto Sans SC','Source Han Sans SC','Microsoft YaHei',sans-serif; }
+[class*='_markdown'] p,
+[class*='_markdown'] li,
+[class*='_markdown'] h1,
+[class*='_markdown'] h2,
+[class*='_markdown'] h3,
+[class*='_markdown'] h4,
+[class*='_markdown'] h5,
+[class*='_markdown'] h6,
+[class*='_markdown'] td,
+[class*='_markdown'] th,
+[class*='_markdown'] blockquote { font-family:'HarmonyOS Sans SC','Noto Sans SC','Source Han Sans SC','Microsoft YaHei',sans-serif!important; }
+
+[class*='_markdown'] { --dsw-alias-markdown-inline-code:#e9f5f3; }
+:where([class*='_markdown']) :not(pre)>code { color:#147a6e!important; }
+body[data-ds-dark-theme] [class*='_markdown'] { --dsw-alias-markdown-inline-code:rgba(95,190,175,0.12); }
+body[data-ds-dark-theme] :where([class*='_markdown']) :not(pre)>code { color:#7fd6c5!important; }
+
+a {
+  color: #0e6e63;
+}
+
+a:visited {
+  color: #0b574e;
+}
+
+body[data-ds-dark-theme] a {
+  color: #6db3a3;
+}
+
+body[data-ds-dark-theme] a:visited {
+  color: #8cc5b8;
+}
+
+a[class*="_linkButton"][class*="_primary"],
+a[class*="_linkButton"][class*="_primary"]:visited {
+  color: var(--dsw-alias-label-primary-foreground);
+}
+
+.dim-githubLink,
+.dim-githubLink:visited {
+  color: var(--dsw-alias-label-secondary);
+}
+
+.dim-githubLink:hover {
+  color: var(--dsw-alias-label-primary);
+}
+
+/* Reversed user bubble. Override colors where Markdown consumes them. */
+[data-chat-flow-kind="user"] [class*="_bubble"] {
+  background: var(--ic-bubble-bg);
+  color: var(--ic-bubble-fg);
+
+  --dsw-alias-label-primary: var(--ic-bubble-fg);
+  --dsw-alias-label-secondary: color-mix(in srgb, var(--ic-bubble-fg) 85%, var(--ic-bubble-bg));
+  --dsw-alias-label-caption: color-mix(in srgb, var(--ic-bubble-fg) 60%, var(--ic-bubble-bg));
+  --dsw-alias-label-tertiary: color-mix(in srgb, var(--ic-bubble-fg) 60%, var(--ic-bubble-bg));
+  --dsw-alias-border-l1: color-mix(in srgb, var(--ic-bubble-fg) 20%, var(--ic-bubble-bg));
+  --dsw-alias-border-l2: color-mix(in srgb, var(--ic-bubble-fg) 30%, var(--ic-bubble-bg));
+  --dsw-alias-border-l3: color-mix(in srgb, var(--ic-bubble-fg) 30%, var(--ic-bubble-bg));
+  --dsw-alias-link: var(--ic-bubble-link);
+}
+
+[data-chat-flow-kind="user"] [class*="_bubble"] [class*="_markdown"],
+[data-chat-flow-kind="user"] [class*="_bubble"] [class*="_markdown"] p,
+[data-chat-flow-kind="user"] [class*="_bubble"] [class*="_markdown"] li,
+[data-chat-flow-kind="user"] [class*="_bubble"] [class*="_markdown"] h1,
+[data-chat-flow-kind="user"] [class*="_bubble"] [class*="_markdown"] h2,
+[data-chat-flow-kind="user"] [class*="_bubble"] [class*="_markdown"] h3,
+[data-chat-flow-kind="user"] [class*="_bubble"] [class*="_markdown"] h4,
+[data-chat-flow-kind="user"] [class*="_bubble"] [class*="_markdown"] blockquote,
+[data-chat-flow-kind="user"] [class*="_bubble"] [class*="_markdown"] strong {
+  color: var(--ic-bubble-fg);
+}
+
+[data-chat-flow-kind="user"] [class*="_bubble"] a,
+[data-chat-flow-kind="user"] [class*="_bubble"] a:visited {
+  color: var(--ic-bubble-link);
+}
+
+[data-chat-flow-kind="user"] [class*="_bubble"] :not(pre) > code {
+  background: var(--ic-bubble-code-bg);
+  border-color: transparent;
+  color: var(--ic-bubble-code-fg) !important;
+}
+
+/* Optional dsh-user-markdown cards. Keep source text separate from highlighted code. */
+[data-chat-flow-kind="user"] [data-message-bubble] .dsh-um-md .md-code-block {
+  --dsw-alias-markdown-code-block: var(--ic-bubble-block-bg);
+  --dsw-alias-markdown-code-block-banner: var(--dsw-alias-markdown-code-block);
+  --dsw-alias-bg-base: var(--dsw-alias-markdown-code-block);
+  --dsw-alias-label-primary: #f1eadd;
+  --dsw-alias-label-secondary: #bfb7ab;
+  --dsw-alias-label-tertiary: var(--dsw-alias-label-secondary);
+}
+
+[data-chat-flow-kind="user"] [data-message-bubble] .dsh-um-md .md-code-block:has(.dsh-um-original) {
+  --dsw-alias-markdown-code-block: var(--ic-bubble-original-bg);
+  --dsw-alias-label-primary: var(--ic-bubble-original-fg);
+  --dsw-alias-label-secondary: var(--ic-bubble-original-muted);
+}
+
+[data-chat-flow-kind="user"] [data-message-bubble] .dsh-um-md .md-code-block pre.shiki {
+  --shiki-background: var(--dsw-alias-markdown-code-block);
+  --shiki-foreground: #e3deda;
+  --shiki-token-keyword: #faa2c1;
+  --shiki-token-constant: #79bff8;
+  --shiki-token-string: #9bdfac;
+  --shiki-token-string-expression: #9bdfac;
+  --shiki-token-function: #c1adff;
+  --shiki-token-comment: #adb5bd;
+  --shiki-token-parameter: #f1d099;
+  --shiki-token-punctuation: #e3deda;
+  --shiki-token-link: #94d5c4;
+}
+
+[data-chat-flow-kind="user"] [data-message-bubble] .dsh-um-md blockquote {
+  border-color: var(--ic-bubble-link);
+}
+
+[data-chat-flow-kind="user"] [data-message-bubble] .dsh-um-md .task-list-item > input[type="checkbox"] {
+  appearance: none;
+  border: 1.5px solid var(--ic-bubble-link);
+  border-radius: 4px;
+  width: 15px;
+  height: 15px;
+  vertical-align: -1px;
+  opacity: 1;
+}
+
+[data-chat-flow-kind="user"] [data-message-bubble] .dsh-um-md .task-list-item > input:checked {
+  background: var(--ic-bubble-link);
+}
+
+[data-chat-flow-kind="user"] [data-message-bubble] .dsh-um-md .task-list-item > input:checked::after {
+  content: "";
+  display: block;
+  margin: 1px 0 0 4px;
+  width: 4px;
+  height: 8px;
+  border: solid var(--ic-bubble-original-bg);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--dsw-alias-state-business-primary);
+  outline-offset: 2px;
+}
+
+[data-composer-input]:focus-visible {
+  outline: none;
+}
+
+/* Hover cards inherit from body in recent DSH builds. */
+body {
+  --dsw-alias-hovercard-bg: #fdfbf7;
+  --dsw-alias-hovercard-label-primary: #3d3730;
+  --dsw-alias-hovercard-label-secondary: color-mix(in srgb, var(--dsw-alias-hovercard-label-primary) 78%, var(--dsw-alias-hovercard-bg));
+  --dsw-alias-hovercard-label-tertiary: color-mix(in srgb, var(--dsw-alias-hovercard-label-primary) 58%, var(--dsw-alias-hovercard-bg));
+  --dsw-alias-hovercard-state-error: #b3372c;
+  --dsw-alias-hovercard-state-done: #016934;
+}
+body[data-ds-dark-theme] {
+  --dsw-alias-hovercard-bg: #2b2725;
+  --dsw-alias-hovercard-label-primary: #cfc7bd;
+  --dsw-alias-hovercard-state-error: #e98872;
+  --dsw-alias-hovercard-state-done: #45a878;
+}
+
+[role="tooltip"][data-side] {
+  background-color: var(--dsw-alias-tooltip-bg);
+  color: var(--dsw-alias-tooltip-label);
+}
+[role="tooltip"][data-side] a {
+  color: #0e6e63;
+}
+
+/* DSH web 0.2.2-rc.5. Recheck generated layout classes after upgrades. */
+.wSkVaW_body {
+  --ic-inset: calc(var(--dsh-composer-side-clearance, 16px) + 16px);
+}
+
+.wSkVaW_scrollBody {
+  justify-content: flex-start !important;
+}
+
+.wSkVaW_root[data-phase="hero"] .wSkVaW_scrollBody,
+.wSkVaW_embeddedBody[data-content-phase="hero"] .wSkVaW_scrollBody {
+  justify-content: center !important;
+}
+/* 消息列本体:对称 margin 居中 → 清零贴左 */
+.EvIC1a_column {
+  margin-inline: 0 !important;
+}
+/* 输入卡座:align-center → 左起,左缘基准线 */
+.uV2eYG_root,
+.uV2eYG_hero {
+  align-items: flex-start !important;
+  padding-left: var(--ic-inset);
+}
+/* 堆叠容器(建议条等) */
+.pXSMma_root {
+  justify-content: flex-start !important;
+  align-items: flex-start !important;
+  padding-left: var(--ic-inset);
+}
+/* 审批卡容器 */
+.mna1RW_root {
+  align-items: flex-start !important;
+  padding-left: var(--ic-inset);
+}
+/* Shared by Web and Desktop. */
+.cm-qstrip {
+  margin: 0 !important;
+}
+
+[data-queue-dock] {
+  margin-left: var(--ic-inset) !important;
+  margin-right: 0 !important;
+}
+[data-queue-dock] [class*='_panel'] {
+  margin-left: 0 !important;
+  margin-right: auto !important;
+}
+
+[class*='lXshSW_root'],
+[class*='rK8Ova_root'] {
+  margin-left: var(--ic-inset) !important;
+  margin-right: 0 !important;
+}
+
+[data-question-key] {
+  justify-content: flex-start !important;
+}
+/* 回底箭头:官方对称公式(假装居中)→ 内容列右缘锚(与拖拽手柄同位 24px) */
+.EvIC1a_toBottomSlot {
+  padding-right: calc(100% - 2 * var(--ic-inset) - var(--dsh-chat-content-width) - 24px) !important;
+}
+
+/* 新会话 hero 欢迎区 */
+.wSkVaW_composerHero {
+  margin-inline: 0 var(--ic-inset) !important;
+}
+
+/* —— 手柄 —— */
+/* 右柄贴内容列右缘,常态半透明可见;左柄隐藏(左缘固定) */
+.wSkVaW_widthHandle[data-side=right] {
+  left: calc(2 * var(--ic-inset) + var(--dsh-chat-content-width) + 24px) !important;
+}
+.wSkVaW_widthHandle[data-side=left] {
+  display: none !important;
+}
+.wSkVaW_widthHandle[data-side=right]:after {
+  opacity: 0.35;
+}
+.wSkVaW_widthHandle[data-side=right]:hover:after,
+.wSkVaW_widthHandle[data-side=right][data-dragging]:after {
+  opacity: 1;
+}
+
+/* Desktop build. Keep the welcome card centered vertically. */
+.kiGsTW_body {
+  --ic-inset: calc(var(--dsh-composer-side-clearance, 16px) + 16px);
+}
+
+.kiGsTW_scrollBody {
+  justify-content: flex-start !important;
+}
+/* hero 态(新会话空状态)恢复垂直居中,同 wSkVaW 段(2026-10-24) */
+.kiGsTW_root[data-phase="hero"] .kiGsTW_scrollBody,
+.kiGsTW_embeddedBody[data-content-phase="hero"] .kiGsTW_scrollBody {
+  justify-content: center !important;
+}
+/* 消息列本体:对称 margin 居中 → 清零贴左 */
+.tnXGgG_column {
+  margin-inline: 0 !important;
+}
+/* 输入卡座:align-center → 左起,左缘基准线 */
+.JZLxKW_root,
+.JZLxKW_hero {
+  align-items: flex-start !important;
+  padding-left: var(--ic-inset);
+}
+/* 堆叠容器(建议条等) */
+.bocITq_root {
+  justify-content: flex-start !important;
+  align-items: flex-start !important;
+  padding-left: var(--ic-inset);
+}
+/* 审批卡容器 */
+.ImxglW_root {
+  align-items: flex-start !important;
+  padding-left: var(--ic-inset);
+}
+
+/* 回底箭头:官方对称公式(假装居中)→ 内容列右缘锚(与拖拽手柄同位 24px) */
+.tnXGgG_toBottomSlot {
+  padding-right: calc(100% - 2 * var(--ic-inset) - var(--dsh-chat-content-width) - 24px) !important;
+}
+
+/* 新会话 hero 欢迎区 */
+.kiGsTW_composerHero {
+  margin-inline: 0 var(--ic-inset) !important;
+
+  align-self: flex-start !important;
+}
+
+/* —— 手柄 —— */
+/* 右柄贴内容列右缘,常态半透明可见;左柄隐藏(左缘固定) */
+.kiGsTW_widthHandle[data-side=right] {
+  left: calc(2 * var(--ic-inset) + var(--dsh-chat-content-width) + 24px) !important;
+}
+.kiGsTW_widthHandle[data-side=left] {
+  display: none !important;
+}
+.kiGsTW_widthHandle[data-side=right]:after {
+  opacity: 0.35;
+}
+.kiGsTW_widthHandle[data-side=right]:hover:after,
+.kiGsTW_widthHandle[data-side=right][data-dragging]:after {
+  opacity: 1;
+}
+
+/* The goal bar shares the left edge of the conversation on Web. */
+.nLMEza_bar { margin-inline: 0; }

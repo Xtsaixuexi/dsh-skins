@@ -1,18 +1,6 @@
-/**
- * Browser boot wiring for the v2 skin runtime (issue #506): one store per
- * document that owns the effect ledger, the skin controller, the semantic
- * adapter and the catalog snapshot. The settings card consumes the store;
- * the store outlives the card (settings panels unmount on close), so a
- * try-on preview survives closing and reopening the panel.
- *
- * Boot sequence: fetch the catalog snapshot once, read the persisted active
- * selection, and activate it (the tapIndex adapter already stamped the
- * attribute and preloaded the stylesheet for first paint; the controller
- * re-installs under ledger ownership so later switches stay atomic).
- * @module @linxin666/dsh-client-ui-skin-center/runtime/boot
- */
 
 import { createEffectLedger } from './effect-ledger.ts'
+import { CLIENT_API_BASE } from '../../core/api-prefix.ts'
 import { createSemanticAdapter } from './semantic-adapter.ts'
 import type { SemanticAdapter } from './semantic-adapter.ts'
 import { installShellRenderingAdapter } from './shell-rendering.ts'
@@ -20,14 +8,6 @@ import { setComposerFrostSuppressed } from './backdrop-scene.ts'
 import { createSkinController } from './skin-controller.ts'
 import type { ControllerSkinEntry, SkinController } from './skin-controller.ts'
 
-/**
- * Display-ready catalog entry (manifest + origin), as served by /v2/catalog.
- *
- * `origin: 'delegated'` rows are skins whose visual is another plugin's: they
- * carry a `delegated` payload and no `contributes`. The card renders them as
- * their own row and the controller withholds their paint (see
- * skin-controller.ts); everything else about them behaves like an asset skin.
- */
 export interface CatalogSkin {
   origin: 'builtin' | 'user' | 'delegated'
   warnings: string[]
@@ -36,11 +16,6 @@ export interface CatalogSkin {
     nameEn: string
     tagline?: string
     description?: string
-    /**
-     * Locale key of a delegated skin's body copy, where the row names a look
-     * rather than describing one. Asset skins carry no key: their manifest
-     * description is a single-language string they do not render as body copy.
-     */
     descriptionKey?: string
     accent?: string
     order?: number
@@ -52,7 +27,6 @@ export interface CatalogSkin {
   }
 }
 
-/** A catalog row whose visual belongs to a delegated plugin. */
 export function isDelegatedCatalogSkin(skin: CatalogSkin): boolean {
   return skin.manifest.delegated !== undefined
 }
@@ -66,51 +40,35 @@ export interface CatalogDiagnostic {
 export interface SkinRuntimeStore {
   readonly controller: SkinController
   readonly adapter: SemanticAdapter
-  /**
-   * The document this store owns. Everything the runtime touches - the
-   * adapter, the stylesheet links, the selection poll - is keyed on it, so a
-   * store never reaches into the ambient global document.
-   */
   readonly doc: Document
-  /** The owning window; timers and events go through it, never through globals. */
   readonly window: Window
-  /** The skin-center API root this store reads and writes selection state under. */
   readonly apiBase: string
-  /** The fetch seat this store uses (injectable for tests). */
   readonly fetchImpl: typeof fetch
-  /** Loaded catalog snapshot (null until the first fetch resolves). */
   catalog(): CatalogSkin[] | null
   diagnostics(): CatalogDiagnostic[]
-  /** Re-fetch the catalog (e.g. after the user drops a new skin directory). */
   refreshCatalog(): Promise<void>
-  /** Find one entry in the current snapshot by id. */
   find(id: string): CatalogSkin | null
-  /** Fires on catalog loads AND controller state transitions. */
   subscribe(listener: () => void): () => void
-  /** Stop the semantic adapter and dispose the current activation. */
   shutdown(): void
 }
+
+export const DEFAULT_ADOPT_RETRY_DELAYS_MS: readonly number[] = [1000, 3000, 6000]
+export const DEFAULT_BOOT_RETRY_DELAYS_MS: readonly number[] = [250, 500, 1000, 2000, 4000, 6000, 8000, 8000]
 
 export interface BootOptions {
   doc?: Document
   apiBase?: string
   fetchImpl?: typeof fetch
-  /**
-   * External stand-down (issue #39): true while the delegated wallpaper plugin
-   * owns the visual, which withholds the skin entirely (its CSS, background
-   * media, hooks and backdrop marker). The user's selection is kept.
-   */
+  adoptRetryDelaysMs?: readonly number[]
+  bootRetryDelaysMs?: readonly number[]
+  loadStylesheet?: (href: string) => Promise<void>
   suppressSkin?: () => boolean
-  /**
-   * Composer-frost ownership: true while the delegated wallpaper plugin paints
-   * its own composer glass, so this runtime must not mount a second one.
-   */
   suppressComposerFrost?: () => boolean
 }
 
 export function bootSkinRuntime(options: BootOptions = {}): SkinRuntimeStore {
   const doc = options.doc ?? document
-  const apiBase = options.apiBase ?? '/api/skin-center/v2'
+  const apiBase = options.apiBase ?? CLIENT_API_BASE
   const fetchImpl = options.fetchImpl ?? fetch.bind(doc.defaultView)
 
   const ledger = createEffectLedger()
@@ -119,9 +77,8 @@ export function bootSkinRuntime(options: BootOptions = {}): SkinRuntimeStore {
     ledger,
     apiBase,
     fetchImpl,
+    loadStylesheet: options.loadStylesheet,
     suppressSkin: options.suppressSkin,
-    // Switches fail closed to the previous skin; failures must still be
-    // observable in the console (they are never thrown to the card).
     onError: (message, error) => {
       console.error(`[skin-center] ${message}`, error)
     },
@@ -129,17 +86,10 @@ export function bootSkinRuntime(options: BootOptions = {}): SkinRuntimeStore {
   const adapter = createSemanticAdapter(doc)
   adapter.start()
   const disposeShellRendering = installShellRenderingAdapter(doc)
-  // Seed the frost gate before any skin activation: a page that boots with an
-  // external wallpaper already rendering must never mount a second glass.
   setComposerFrostSuppressed(doc, options.suppressComposerFrost?.() === true)
 
   let catalog: CatalogSkin[] | null = null
   let diagnostics: CatalogDiagnostic[] = []
-  // Two distinct roles, deliberately kept apart: store SUBSCRIBERS wake on
-  // every emit(), while TEARDOWNS run only from shutdown(). They used to share
-  // one set, and because emit() invokes every member, the window-listener
-  // removal registered below ran on the very first catalog load — unsubscribing
-  // the 'dsh-skin-applied' handler for the rest of the page (issue #1740).
   const listeners = new Set<() => void>()
   const teardowns = new Set<() => void>()
   const emit = (): void => {
@@ -181,6 +131,9 @@ export function bootSkinRuntime(options: BootOptions = {}): SkinRuntimeStore {
       }
     },
     shutdown() {
+      disposed = true
+      for (const timer of [...retryTimers]) store.window.clearTimeout(timer)
+      retryTimers.clear()
       adapter.stop()
       disposeShellRendering()
       controller.shutdown()
@@ -190,75 +143,98 @@ export function bootSkinRuntime(options: BootOptions = {}): SkinRuntimeStore {
     },
   }
 
-  // E2e/acceptance handle: exposes the boot store on the window for
-  // scripted probes (see tests and the acceptance checklist).
   {
     const root = doc.defaultView as { __skinRuntime?: SkinRuntimeStore } & Window
     root.__skinRuntime = store
   }
 
-  // Initial activation: apply the persisted selection from the snapshot.
-  //
-  // Every switch here ADOPTS (issue #54). Boot is a READER: the selection it
-  // applies was written by whoever chose it - this page on an earlier load, or
-  // another client sharing the DSH home. Committing it back would make this
-  // page's own view of the selection authoritative, so a page booting from a
-  // stale `html[data-dsh-skin]` stamp would overwrite a newer choice another
-  // client has since saved (the desktop and web profiles share one
-  // skin-center-active.json, and both read it on boot).
+  const DEFAULT_SKIN_ID = 'blue-fantasy'
+
+  const retryDelays = options.adoptRetryDelaysMs ?? DEFAULT_ADOPT_RETRY_DELAYS_MS
+  const bootRetryDelays = options.bootRetryDelaysMs ?? DEFAULT_BOOT_RETRY_DELAYS_MS
+  let disposed = false
+  const retryTimers = new Set<number>()
+
+  const waitForRetry = (ms: number): Promise<void> => new Promise((resolve) => {
+    const timer = store.window.setTimeout(() => {
+      retryTimers.delete(timer)
+      resolve()
+    }, ms)
+    retryTimers.add(timer)
+  })
+
+  const pageMovedOn = (baseline: number): boolean =>
+    disposed || controller.activationCount !== baseline
+
+  async function adoptPersistedWithRetry(id: string, entry: ControllerSkinEntry): Promise<void> {
+    const baseline = controller.activationCount
+    for (let attempt = 0; attempt <= retryDelays.length; attempt += 1) {
+      if (pageMovedOn(baseline)) return
+      if ((await controller.adopt(id, entry)) === id) return
+      if (pageMovedOn(baseline)) return
+      if (attempt === retryDelays.length) break
+      await waitForRetry(retryDelays[attempt]!)
+    }
+    if (pageMovedOn(baseline)) return
+    await controller.adopt(null, null)
+  }
+
+  async function readBootState(): Promise<{ active: string | null }> {
+    await refreshCatalog()
+    let active = doc.documentElement?.getAttribute('data-dsh-skin') || null
+    if (!active) {
+      const res = await fetchImpl(`${apiBase}/active`)
+      if (!res.ok) throw new Error(`active fetch -> ${res.status}`)
+      const payload = (await res.json()) as { ok: boolean; active?: string | null }
+      active = payload.ok && typeof payload.active === 'string' ? payload.active : null
+    }
+    return { active }
+  }
+
+  async function readBootStateWithRetry(): Promise<{ active: string | null } | undefined> {
+    let lastError: unknown
+    for (let attempt = 0; attempt <= bootRetryDelays.length; attempt += 1) {
+      if (disposed) return undefined
+      try {
+        return await readBootState()
+      } catch (error) {
+        lastError = error
+        if (attempt === bootRetryDelays.length || disposed) break
+        await waitForRetry(bootRetryDelays[attempt]!)
+      }
+    }
+    throw lastError instanceof Error ? lastError : new Error(String(lastError))
+  }
+
   void (async () => {
     try {
-      await refreshCatalog()
-      let active = doc.documentElement?.getAttribute('data-dsh-skin') || null
-      if (!active) {
-        const res = await fetchImpl(`${apiBase}/active`)
-        const payload = (await res.json()) as { ok: boolean; active?: string | null }
-        active = payload.ok && typeof payload.active === 'string' ? payload.active : null
-      }
+      const state = await readBootStateWithRetry()
+      if (state === undefined) return
+      const active = state.active
       if (active === null) return
-      let entry = store.find(active)
+      const entry = store.find(active)
       if (entry === null) {
-        // A selection no catalog row answers for: its files are gone, or it
-        // names a delegated skin this build does not know. A delegated row is
-        // listed whether or not its plugin is installed, so it resolves here
-        // and only a truly unknown id lands on this fallback.
-        const defaultEntry = store.find('blue-fantasy')
+        const defaultEntry = store.find(DEFAULT_SKIN_ID)
         if (defaultEntry !== null) {
-          await controller.adopt('blue-fantasy', defaultEntry as ControllerSkinEntry)
+          await controller.adopt(DEFAULT_SKIN_ID, defaultEntry as ControllerSkinEntry)
         } else {
           await controller.adopt(null, null)
         }
         return
       }
-      await controller.adopt(active, entry as ControllerSkinEntry)
-    } catch {
-      // Fail-closed: boot into the stock look; the card surfaces catalog
-      // errors through diagnostics().
+      await adoptPersistedWithRetry(active, entry as ControllerSkinEntry)
+    } catch (error) {
+      if (disposed) return
+      console.error('[skin-center] boot state stays unavailable after bounded retries; keeping the official default', error)
       await controller.adopt(null, null).catch(() => {})
     }
   })()
 
-  // The workshop announcement converges this page on a skin installed while
-  // it was open; the runtime store owns that listener for its own lifetime.
   teardowns.add(trackSkinAppliedEvents(store))
 
   return store
 }
 
-/**
- * Install the skin-applied contract: a window event carrying the applied skin
- * id makes this page converge on that skin immediately.
- *
- * The v1 runtime booted through a full document reload, so any page that
- * switched the skin could assume the next load picked the new selection up -
- * the workshop card simply reloaded. The v2 runtime applies in place, so the
- * page that is already open has to converge on the write, and the workshop
- * installs the skin files itself. Legacy-bridge pages announce through that
- * reload event; wiring it here keeps one converge path instead of two.
- * @param store - the runtime store the event converges.
- * @param win - the window whose document the runtime owns.
- * @returns the idempotent listener teardown.
- */
 export function trackSkinAppliedEvents(store: SkinRuntimeStore): () => void {
   const win = store.window
   const onApplied = (event: Event): void => {
@@ -272,10 +248,8 @@ export function trackSkinAppliedEvents(store: SkinRuntimeStore): () => void {
   return () => { win.removeEventListener('dsh-skin-applied', onApplied) }
 }
 
-/** Polling cadence for a selection changed outside this page. */
 const SELECTION_POLL_MS = 2000
 
-/** Read the persisted selection; undefined when the endpoint cannot answer. */
 async function fetchPersistedSelection(store: SkinRuntimeStore): Promise<string | null | undefined> {
   let res: Response
   try {
@@ -294,23 +268,6 @@ async function fetchPersistedSelection(store: SkinRuntimeStore): Promise<string 
   return typeof payload.active === 'string' && payload.active !== '' ? payload.active : null
 }
 
-/**
- * Read the persisted selection for a follower that may converge on it:
- * undefined while a switch is in flight, before AND after the read.
- *
- * A switch in flight owns the page's activation, and converging on a selection
- * read during that window supersedes it (that follower switch opens a newer
- * request). The desktop client boots exactly that way - no tapIndex stamp, so
- * its selection arrives from GET /active while the wallpaper watcher is
- * already publishing - and the follower would strand the page on the boot
- * activation's stale paint (issue #1805).
- *
- * The check brackets the request on both sides because a switch can start while
- * the GET is in flight: the value this read returns is then already older than
- * the page's activation, and converging on it would supersede that switch. The
- * read is not lost either way - the next poll sees the same value once the
- * switch has settled.
- */
 async function readPersistedSelection(store: SkinRuntimeStore): Promise<string | null | undefined> {
   if (store.controller.isSwitching()) return undefined
   const selection = await fetchPersistedSelection(store)
@@ -318,24 +275,11 @@ async function readPersistedSelection(store: SkinRuntimeStore): Promise<string |
   return selection
 }
 
-/**
- * Converge on the skin the persisted selection names, re-reading the catalog
- * first when the id is not in the current snapshot (a workshop install lands
- * after the page read the catalog).
- *
- * Convergence ADOPTS the selection (issue #54): this page is following a choice
- * made elsewhere, so it applies that choice without writing it back. The value
- * it is converging on was already persisted by whoever made it, and echoing it
- * would let a reader overwrite a newer write - the second page to boot would
- * win regardless of which choice was newer.
- */
 async function convergeOnSelection(store: SkinRuntimeStore, id: string | null): Promise<void> {
   if (id !== null && store.find(id) === null) {
     try {
       await store.refreshCatalog()
     } catch {
-      // A failed re-read keeps the current snapshot; a skin already in it
-      // still converges.
     }
   }
   if (id === null) {
@@ -347,53 +291,19 @@ async function convergeOnSelection(store: SkinRuntimeStore, id: string | null): 
   await store.controller.adopt(id, entry as ControllerSkinEntry)
 }
 
-/** Converge on an announced skin id, re-reading the catalog when it is new. */
 async function convergeOnSkin(store: SkinRuntimeStore, id: string): Promise<void> {
   await convergeOnSelection(store, id)
 }
 
-/**
- * Install the skin-applied contract: a window event carrying the applied skin
- * id makes this page converge on that skin immediately.
- *
- * The v1 runtime booted through a full document reload, so any page that
- * switched the skin could assume the next load picked the new selection up -
- * the workshop card simply reloaded. The v2 runtime applies in place, so the
- * page already open has to converge on the write, and the workshop installs
- * the skin files itself. The workshop card announces through that reload
- * event; this is the one converge path for it.
- * @param store - the booted runtime store.
- * @returns the idempotent teardown of the listener.
- */
 export function watchSkinAppliedEvents(store: SkinRuntimeStore): () => void {
   return trackSkinAppliedEvents(store)
 }
 
-/**
- * Follow the persisted selection while this page is open.
- *
- * Applying a skin and saving that choice are one action in the GUI, but the
- * choice is persisted for the NEXT page load. The conventional route is the
- * official settings form: it writes the settings row this plugin owns, the
- * Host applies it, and nothing inside this page is told. That row is seeded
- * from the skin center's own configuration, so the two are the same choice
- * written twice, and this page reads it back rather than assuming it owns
- * every write (issue #1740).
- *
- * The poll only reads: it never writes the selection back (it converges through
- * `controller.adopt`, issue #54), it skips a value already applied, and it
- * stops while the page is hidden.
- * @param store - the booted runtime store.
- * @param intervalMs - polling cadence in milliseconds.
- * @returns the idempotent teardown of the poll.
- */
 export function watchPersistedSelection(
   store: SkinRuntimeStore,
   intervalMs: number = SELECTION_POLL_MS,
 ): () => void {
   let applied: string | null | undefined
-  // Window timers, not the ambient ones: the two are different types once
-  // Node's globals are in the program (index.ts / boot.ts both are).
   let timer: number | null = null
   let stopped = false
 
@@ -415,18 +325,6 @@ export function watchPersistedSelection(
   }
 
   void (async () => {
-    // Seed the baseline from what this page actually ends up showing, not from
-    // a blind disk read (issue #54). Boot adopts the id its own
-    // `data-dsh-skin` stamp names, or the persisted selection when there is no
-    // stamp; when the two differ, another client wrote a newer choice while
-    // this page was loading, and the page must still converge on it. Seeding
-    // the disk value unconditionally would mark that newer choice "already
-    // applied" and strand the page on the older skin.
-    //
-    // `undefined` leaves the baseline unset, so the first tick converges on
-    // the persisted selection. That used to be the thing this seeding avoided -
-    // re-activating restarts the skin runtime's own work - but converging is
-    // an ADOPT now, so the cost is a repaint and never a write.
     const stamp = store.doc.documentElement?.getAttribute('data-dsh-skin') || null
     const persisted = await fetchPersistedSelection(store)
     applied = persisted === undefined
@@ -435,8 +333,6 @@ export function watchPersistedSelection(
     if (!stopped) startTimer()
   })()
 
-  // A hidden page polls for nothing, and comes back to whatever was applied
-  // while it was away, so the cadence follows the document's visibility.
   const onVisibility = (): void => {
     if (store.doc.visibilityState === 'visible') {
       startTimer()

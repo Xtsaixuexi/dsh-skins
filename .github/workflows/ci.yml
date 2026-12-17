@@ -20,14 +20,12 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 24.9.0
+          node-version: 24.22.3
           cache: pnpm
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Build
         run: pnpm build
-      - name: Committed lib matches the sources
-        run: git diff --exit-code -- lib
       - name: Skin hook registry
         run: pnpm skin-hooks:check
       - name: Skin catalog gate

@@ -27,6 +27,69 @@ then install this skin from the [Creative Workshop](https://dsh-market.com) into
 This skin is declarative only: it ships no `hooks.mjs`; the backdrop and the dialog
 square ride `contributes` and plain CSS.
 
+## Changes
+
+### 0.1.3
+
+- The pinned sidebar opacity no longer defeats the system "reduce transparency"
+  accessibility switch. The host raises the sidebar to 90% of its fill inside
+  `@media (prefers-reduced-transparency: reduce)` (`AppFrame.module.css`), and
+  the previous `!important` overrode it. The skin now restates the host's value
+  in the same media query, derived from its two `color-mix` steps: 0.7478 x 0.90
+  = 0.673 light, 0.58 x 0.90 = 0.522 dark.
+- `[data-dsh-surface]` selectors dropped. The attribute is registered in
+  `semantic-attrs-v1.md` but no current plugin emits it, so those heads could
+  never match; `[data-pane]` plus the class-name fallback carry the rule.
+- **Cross-platform trade-off, recorded deliberately.** 0.1.2 pins all three
+  platforms to the macOS composite (sidebar 0.30). Linux and the plain-web host
+  are therefore more transparent than they were in 0.1.1, which used the
+  undiluted 0.74 fill. That is the accepted cost of one consistent look across
+  macOS, Windows and Linux; it is not a regression to be re-tuned per platform.
+
+### 0.1.2
+
+- Platform parity: panel opacity is now pinned so the surfaces read the same on
+  macOS and Windows. The official shell paints the sidebar with two different
+  expressions per platform — on macOS
+  `color-mix(in srgb, color-mix(in srgb, var(--fill) 97%, #7a9bf0) 40%, transparent)`
+  drops the skin's 0.74 alpha to ~0.299, while Windows uses `var(--fill)` at the
+  full 0.74; the Windows frame additionally paints `var(--fill)` itself, so a
+  0.62 centre column composites to ~0.901. The new block states one literal rgba
+  per surface with `!important` (sidebar 0.30 light / 0.29 dark, frame neutralised
+  to transparent, centre/right/bottom held at `bg-base`), which converges both
+  platforms on the author's macOS result. The value chosen is the exact macOS
+  composite (0.74 x 0.40), so the author's own view is unchanged (alpha differs
+  by 0.0008).
+- Dropped the git-graph commit lane ramp and the composer selector chip rules
+  carried over from 0.1.1: both anchor on `data-gitgraph-*`, which the retired
+  `dsh-git-graph` plugin was the only producer of. They matched nothing in a
+  current install, so they are removed rather than left as dead selectors.
+- Anchors are the stable hooks stamped by the dsh-web-all compat layer
+  (`[data-pane="sidebar"]`, `[data-dsh-frame]`), with the CSS-Modules class
+  substring only as a fallback. Verified against a live page: applying the same
+  selector set as a red probe turned the sidebar red.
+
+### 0.1.1
+
+- Read contrast fix, dark and light. The dark block no longer mirrors the
+  `--dsw-static-neutral-*` ramp: those tokens are a theme-independent absolute
+  palette in the official theme, and surfaces the shell paints from them (the
+  deliverables / plan / schedule / forge / changed-files cards take their plate
+  from `--dsw-static-neutral-850`) stayed dark-plate with a light label, which
+  rendered white text on a light plate. `--dsw-static-neutral-00` is kept white
+  because the shell uses it as a white overlay (icon plates, elevation glow, the
+  sidebar flash highlight).
+- Light surfaces are less transparent (`bg-base` 0.42 to 0.62, `sidebar-fill`
+  0.60 to 0.74, `layer-1..3`, bubble, input, selector) so tertiary and caption
+  text stays readable over the darker regions of the calm backdrop; those three
+  label tiers are correspondingly deeper.
+- `--dsw-alias-link` and `--dsw-alias-toast-label` are now declared. They were
+  never remapped, so links resolved to the official washed-out pink over this
+  skin's surfaces.
+
+Measured: the dark card plate against `label-primary` goes from 1.28:1 to
+11.07:1, and every surface/label/theme combination now clears WCAG AA 4.5:1.
+
 ## Preview
 
 Light ([preview/light.jpg](preview/light.jpg)) · Dark ([preview/dark.jpg](preview/dark.jpg))

@@ -1,7 +1,3 @@
-/**
- * Client runtime tests: decoration layers, semantic adapter, skin controller
- * (jsdom). Pins the activation lifecycle semantics of issue #506.
- */
 
 // @vitest-environment jsdom
 
@@ -40,7 +36,6 @@ function entryFor(id: string, extra: Record<string, unknown> = {}): ControllerSk
   } as ControllerSkinEntry
 }
 
-/** The skin background art currently painted in the background decoration layer. */
 function backgroundImgSrc(): string {
   const layer = document.querySelector<HTMLElement>('[data-dsh-skin-layer="background"]')
   return layer?.querySelector('img')?.getAttribute('src') ?? ''
@@ -58,11 +53,6 @@ describe('decoration layers', () => {
   })
 
   it('isolates the background layer on its own compositor layer (issue #1013)', () => {
-    // A full-viewport skin background image is costly to re-rasterize; without
-    // compositing isolation, unrelated repaint bursts (streaming chat, animated
-    // pets, overlay menus) make Chromium re-rasterize it in horizontal bands,
-    // visible as vertical band flicker. Keep will-change on the layer so the
-    // raster stays cached.
     const layers = ensureDecorationLayers(document)
     expect(layers.background.style.willChange).toBe('transform')
   })
@@ -115,7 +105,6 @@ describe('semantic adapter', () => {
 
   it('stamps only the plugin rows of the shell panel list as sidebar entries', () => {
     // Given a shell-owned panel list whose rows are plain shell buttons, one of
-    // them carrying the registering plugin's own glyph identity anchor
     document.body.innerHTML = `
       <nav class="shell_panelList_hash">
         <button class="shell_panelRow_hash"><span class="shell_panelGlyph_hash"><svg data-dsh-panel-entry="ssh"></svg></span></button>
@@ -134,7 +123,6 @@ describe('semantic adapter', () => {
 
   it('user on dsh 0.1.7 gets conversation, details and composer-input anchors stamped', () => {
     // Given a 0.1.7 shell that exposes only the CSS-module centerCol class, the
-    // official rightbar-col attribute, and a Lexical composer input
     document.body.innerHTML = `
       <div class="pI_x6G_centerCol"></div>
       <div data-rightbar-col="true"></div>
@@ -165,13 +153,10 @@ describe('shared shell rendering adapter (#954)', () => {
     const css = shellRenderingCss()
     expect(css).toContain('html[data-dsh-skin],')
     expect(css).toContain('html[data-dsh-custom-theme]:not([data-dsh-skin]),')
-    // The wallpaper mode left this adapter with the built-in bridge (#39): the
-    // delegated plugin owns its own shell corrections
     expect(css).not.toContain('data-dsh-wallpaper-active')
     expect(css).toContain('overflow: hidden !important;')
     expect(css).toContain('height: 100% !important;')
     expect(css).toContain('width: 100% !important;')
-    // [id="root"] must not be locked with overflow: hidden or rigid dimensions to avoid bottom clipping (#1225) and sidebar push failure (#1222)
     expect(css).not.toContain('[id="root"]')
   })
 
@@ -194,25 +179,22 @@ describe('shared shell rendering adapter (#954)', () => {
 
   it('themes task and statistics docks from one skin-driven accessory contract', () => {
     const css = shellRenderingCss()
-    expect(css).toContain('[data-slot="conversation.input.dock"] > *')
-    expect(css).toContain('[data-slot="conversation.composer.dock"] > *')
+    expect(css).toContain('[data-slot="conversation.input.dock"] > *:not([data-slot-item])')
+    expect(css).toContain('[data-slot="conversation.input.dock"] > [data-slot-item] > *')
+    expect(css).toContain('[data-slot="conversation.composer.dock"] > *:not([data-slot-item])')
+    expect(css).toContain('[data-slot="conversation.composer.dock"] > [data-slot-item] > *')
     expect(css).toContain('var(--dsh-composer-accessory-bg, var(--dsw-specific-tip, var(--dsw-alias-bg-layer-1)))')
     expect(css).toContain('var(--dsh-composer-accessory-color, var(--dsw-alias-label-tertiary))')
     expect(css).toContain('var(--dsh-composer-accessory-radius, 12px)')
     expect(css).toContain('var(--dsh-composer-accessory-gap, 4px)')
   })
 
-  // #1715: 0.1.7 seats the context meter BESIDE the composer dock slot host
-  // instead of inside it. Because that host is display: contents, the meter
-  // shares the dock row with the statistics pill, but the child heads cannot
-  // reach it -- so one row rendered a plated pill next to a bare ring.
   it('themes an accessory seated beside the dock slot host, not only inside it (issue #1715)', () => {
     // Given the shared shell-rendering stylesheet
     const css = shellRenderingCss()
     // When an accessory is a sibling of the dock slot host rather than its child
     // Then the accessory contract still reaches it, so the row keeps one look
     expect(css).toContain('[data-slot="conversation.composer.dock"] + *')
-    // And it is the same contract, not a second hard-coded surface
     const accessoryRule = /\[data-slot="conversation\.composer\.dock"\] \+ \*[^{]*\{([^}]*)\}/s.exec(css)
     expect(accessoryRule).not.toBeNull()
     expect(accessoryRule![1]).toContain('var(--dsh-composer-accessory-bg')
@@ -223,7 +205,6 @@ describe('shared shell rendering adapter (#954)', () => {
     // Given the two accessory seats of one composer row
     // When the metrics apply
     // Then the sibling seat carries the same gap as a dock child, so neither
-    // reads as a different control
     const blocks = [...shellRenderingCss().matchAll(/\[data-slot="conversation\.composer\.dock"\] \+ \*[^{]*\{([^}]*)\}/gs)]
       .map(match => match[1])
     const metrics = blocks.find(block => block.includes('margin-top:'))
@@ -237,7 +218,6 @@ describe('shared shell rendering adapter (#954)', () => {
     const css = shellRenderingCss()
     // When an accessory is seated beside the composer dock (0.1.7 ContextMeter)
     // Then backdrop-filter is reset to none so it does not become a containing block
-    // for position:fixed hover tooltips or detail panels
     const blocks = [...css.matchAll(/\[data-slot="conversation\.composer\.dock"\] \+ \*[^{]*\{([^}]*)\}/gs)]
       .map(match => match[1])
     const resetBlock = blocks.find(b => b.includes('backdrop-filter: none !important'))
@@ -248,6 +228,7 @@ describe('shared shell rendering adapter (#954)', () => {
   it('keeps the wide goal dock transparent and lets its compact inner bar paint', () => {
     const css = shellRenderingCss()
     expect(css).toContain('[data-slot="conversation.input.dock"] > [data-goal-bar="true"][data-goal-bar="true"][data-goal-bar="true"]')
+    expect(css).toContain('[data-slot="conversation.input.dock"] > [data-slot-item] > [data-goal-bar="true"][data-goal-bar="true"][data-goal-bar="true"]')
     expect(css).toMatch(/\[data-goal-bar="true"\](?:\[data-goal-bar="true"\]){2}[^{]*\{[^}]*background: transparent !important;/s)
     expect(css).toMatch(/\[data-goal-bar="true"\](?:\[data-goal-bar="true"\]){2}[^{]*\{[^}]*box-shadow: none !important;/s)
     expect(css).not.toContain('[data-goal-bar="true"] > *')
@@ -256,6 +237,7 @@ describe('shared shell rendering adapter (#954)', () => {
   it('lets the native queue dock keep its own single surface (issue #1572)', () => {
     const css = shellRenderingCss()
     expect(css).toContain('[data-slot="conversation.input.dock"] > [data-queue-dock]')
+    expect(css).toContain('[data-slot="conversation.input.dock"] > [data-slot-item] > [data-queue-dock]')
     expect(css).toMatch(/\[data-queue-dock\][^{]*\{[^}]*background: transparent !important;/s)
     expect(css).toMatch(/\[data-queue-dock\][^{]*\{[^}]*box-shadow: none !important;/s)
     expect(css).toMatch(/\[data-queue-dock\][^{]*\{[^}]*backdrop-filter: none !important;/s)
@@ -270,7 +252,6 @@ describe('shared shell rendering adapter (#954)', () => {
     expect(css).toContain('[data-slot="rightbar.session"] > [data-sidebar-right-panel]:not([data-sidebar-right-open])')
     expect(css).toMatch(/\[data-sidebar-right-panel\]:not\(\[data-sidebar-right-open\]\)[^{]*\{[^}]*background-color: transparent !important;/s)
     expect(css).toMatch(/\[data-sidebar-right-panel\]:not\(\[data-sidebar-right-open\]\)[^{]*\{[^}]*box-shadow: none !important;/s)
-    // the guard must stay scoped under the active-visual selectors (inert for the stock look)
     expect(css).toContain('html[data-dsh-skin] [data-slot="rightbar.session"] > [data-sidebar-right-panel]')
   })
 
@@ -330,6 +311,7 @@ describe('skin controller', () => {
     hooks?: Record<string, unknown>
     failFetchFor?: string[]
     persist?: (id: string | null) => Promise<void>
+    importHooks?: (url: string) => Promise<unknown>
   } = {}) {
     document.head.innerHTML = ''
     document.body.innerHTML = ''
@@ -339,7 +321,6 @@ describe('skin controller', () => {
       for (const bad of options.failFetchFor ?? []) {
         if (href.includes(bad)) throw new Error(`load ${href} -> 500`)
       }
-      // Mirror the default loader's DOM effect so trackStylesheet finds it.
       const link = document.createElement('link')
       link.rel = 'stylesheet'
       link.href = href
@@ -350,7 +331,7 @@ describe('skin controller', () => {
       doc: document,
       ledger,
       loadStylesheet,
-      importHooks: async () => options.hooks,
+      importHooks: options.importHooks ?? (async () => options.hooks),
       persist: options.persist ?? (async () => {}),
       onError: (m) => errors.push(m),
     })
@@ -439,6 +420,23 @@ describe('skin controller', () => {
     expect(errors.some((m) => m.includes('hooks failed'))).toBe(true)
   })
 
+  it.each(['/', '/dsh/'])('resolves hooks and CSS assets against the document mounted at %s', async (mount) => {
+    const apply = vi.fn()
+    const importHooks = vi.fn(async () => ({ default: () => ({ apply }) }))
+    const { controller, errors } = harness({ importHooks })
+    const baseEl = document.createElement('base')
+    baseEl.href = `http://127.0.0.1:3080${mount}`
+    document.head.appendChild(baseEl)
+
+    await controller.switchTo('hooked', hookedEntry)
+
+    const expectedBase = `${baseEl.href}api/skin-center/v2/skins/hooked`
+    expect(importHooks).toHaveBeenCalledWith(`${expectedBase}/hooks.mjs`)
+    expect(apply).toHaveBeenCalledWith(expect.objectContaining({ assetBase: expectedBase }))
+    expect(errors).toEqual([])
+    controller.shutdown()
+  })
+
   it('hooks onCleanup runs on the next switch', async () => {
     const cleanup = vi.fn()
     const { controller } = harness({
@@ -463,7 +461,6 @@ describe('skin controller', () => {
     await controller.tryOn('matrix', entryFor('matrix'))
     expect(controller.getState()).toEqual({ active: 'matrix', trying: 'matrix', stoodDown: false, previewing: true })
     expect(document.documentElement.getAttribute('data-dsh-skin')).toBe('matrix')
-    // Try-on never persists.
     expect(persist).toHaveBeenCalledTimes(1)
 
     await controller.exitTryOn()
@@ -484,8 +481,6 @@ describe('skin controller', () => {
     expect(document.documentElement.getAttribute('data-dsh-skin')).toBe('harbor')
     expect(persist).not.toHaveBeenCalled()
 
-    // And it is a COMMIT, not a preview: a later try-on restores it, and
-    // exiting that try-on does not write either
     await controller.tryOn('matrix', entryFor('matrix'))
     expect(controller.getState()).toEqual({ active: 'matrix', trying: 'matrix', stoodDown: false, previewing: true })
     await controller.exitTryOn()
@@ -569,9 +564,6 @@ describe('skin controller', () => {
       ledger,
       loadStylesheet,
       persist: async () => {},
-      // Stand-down is false from creation; the external plugin's marker is
-      // read during boot, but a same-verdict refresh must not re-switch and
-      // wipe the just-applied background.
       suppressSkin: () => false,
     })
     await controller.switchTo('media-skin', mediaEntry)
@@ -592,8 +584,6 @@ describe('skin controller', () => {
       link.href = href
       document.head.appendChild(link)
     }
-    // A paired desktop's POST /active has no timeout: the write may never come
-    // back while the page is already painted.
     let releasePersist!: () => void
     const pendingPersist = new Promise<void>((resolve) => { releasePersist = resolve })
     let suppressed = false
@@ -617,7 +607,6 @@ describe('skin controller', () => {
     expect(controller.getState().stoodDown).toBe(true)
     expect(document.documentElement.hasAttribute('data-dsh-skin')).toBe(false)
 
-    // And the switch itself still resolves once the write returns
     releasePersist()
     await applied
     expect(controller.active).toBe('media-skin')
@@ -658,20 +647,15 @@ describe('skin controller', () => {
     expect(document.documentElement.getAttribute('data-dsh-skin')).toBe('media-skin')
     expect(controller.getState().stoodDown).toBe(false)
 
-    // The external plugin starts rendering a wallpaper: the ENTIRE skin is
-    // withheld, not merely its background art — its CSS comes off the page
-    // because that plugin rewrites the same shell and paints its own glass.
     suppressed = true
     await controller.refresh()
     expect(document.documentElement.hasAttribute('data-dsh-skin')).toBe(false)
     expect(document.head.querySelectorAll('link[rel="stylesheet"]')).toHaveLength(0)
     expect(backgroundImgSrc()).toBe('')
     expect(document.body.hasAttribute('data-dsh-backdrop-active')).toBe(false)
-    // The user's choice survives the stand-down, and the card can say so.
     expect(controller.active).toBe('media-skin')
     expect(controller.getState().stoodDown).toBe(true)
 
-    // And back: the same selection repaints untouched when the wallpaper stops.
     suppressed = false
     await controller.refresh()
     expect(document.documentElement.getAttribute('data-dsh-skin')).toBe('media-skin')
@@ -734,9 +718,6 @@ describe('skin controller', () => {
     } as ControllerSkinEntry
     await controller.switchTo('media-skin', mediaEntry)
     expect(backgroundImgSrc()).toContain('bg.jpg')
-    // Re-activation (the refresh path): the OLD activation's dispose must
-    // restore only its own snapshot — the newer activation's layer paint
-    // survives because it re-paints after the restore is skipped as stale.
     await controller.switchTo('media-skin', mediaEntry)
     expect(backgroundImgSrc()).toContain('bg.jpg')
     await controller.switchTo(null, null)
@@ -782,13 +763,11 @@ describe('skin controller', () => {
     await controller.switchTo('media-skin', mediaEntry)
     expect(backgroundImgSrc()).toContain('light.jpg')
 
-    // Flip to dark: the controller must swap the painted variant live.
     theme = 'dark'
     themeListener?.('dark')
     expect(backgroundImgSrc()).toContain('dark.png')
     expect(document.body.getAttribute('data-dsh-backdrop-active')).toBe('true')
 
-    // Flip back to light.
     theme = 'light'
     themeListener?.('light')
     expect(backgroundImgSrc()).toContain('light.jpg')
@@ -826,16 +805,13 @@ describe('skin controller', () => {
         return () => { themeListener = null }
       },
     })
-    // No skin yet: a theme flip must not throw or paint anything.
     expect(() => themeListener?.('dark')).not.toThrow()
     expect(backgroundImgSrc()).toBe('')
 
-    // A skin without backgroundMedia: theme flip stays a no-op.
     await controller.switchTo('plain', plainEntry)
     themeListener?.('dark')
     expect(backgroundImgSrc()).toBe('')
 
-    // With media, then back to stock: flip again stays a no-op.
     await controller.switchTo('media-skin', mediaEntry)
     expect(backgroundImgSrc()).toContain('bg.jpg')
     await controller.switchTo(null, null)
@@ -914,7 +890,6 @@ describe('skin controller', () => {
     expect(neutralizer).not.toBeNull()
     expect(neutralizer?.textContent).toContain('html[data-dsh-backdrop-active] [data-composer-seat]::before')
     expect(neutralizer?.textContent).not.toContain('[data-slot="conversation.composer.dock"] > *')
-    // A plain skin (no background media) must never mark a backdrop.
     await controller.switchTo(null, null)
     expect(document.body.hasAttribute('data-dsh-backdrop-active')).toBe(false)
     expect(document.documentElement.hasAttribute('data-dsh-backdrop-active')).toBe(false)
@@ -952,19 +927,15 @@ describe('skin controller', () => {
       persist: async () => {},
     })
 
-    // Boot begins switchTo('miku', entry) while loadStylesheet is pending
     const bootSwitch = controller.switchTo('miku', entryFor('miku'))
 
-    // While loadStylesheet is still pending, wallpaper inventory resolves and triggers refresh()
     suppressed = true
     const refreshResult = await controller.refresh()
     expect(refreshResult).toBe('miku')
 
-    // Finish the stylesheet load
     resolveStylesheet()
     await bootSwitch
 
-    // Stylesheet link and attributes remain installed, not destroyed as stale
     expect(controller.active).toBe('miku')
     expect(document.documentElement.getAttribute('data-dsh-skin')).toBe('miku')
     const links = document.head.querySelectorAll('link[rel="stylesheet"]')
@@ -991,7 +962,6 @@ describe('skin controller', () => {
     expect(controller.active).toBe('broken-skin')
     await controller.switchTo('broken-skin', entryFor('broken-skin'))
 
-    // Controller active state, committed state, and html attribute reset to null
     expect(controller.active).toBeNull()
     expect(controller.getState().active).toBeNull()
     expect(document.documentElement.hasAttribute('data-dsh-skin')).toBe(false)

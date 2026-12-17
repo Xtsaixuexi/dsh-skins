@@ -1,0 +1,20 @@
+{
+  "$schema": "https://schemas.linxin666.org/dsh-skin/v2.json",
+  "skinManifestVersion": 2,
+  "id": "ink-celadon",
+  "name": "墨瓷",
+  "nameEn": "Ink & Celadon",
+  "version": "1.0.1",
+  "author": "zeusxx",
+  "tagline": "暖纸、墨色与青瓷 · 为长时间阅读和写作设计",
+  "description": "暖白与暖棕两套配色，青瓷强调，墨色按钮与反色对话气泡。界面、中文正文和代码分别排版。基础调色板改编自一页清（ivaneye）的 Obsidian 主题 OnePage（MIT），由 zeusxx 独立维护。",
+  "tags": ["ink", "celadon", "warm-paper", "typography", "light", "dark"],
+  "accent": "#0e6e63",
+  "license": "MIT",
+  "sourceUrl": "https://github.com/zeusxx/dsh-ink-celadon",
+  "licenseUrl": "https://github.com/zeusxx/dsh-ink-celadon/blob/main/LICENSE",
+  "noticeUrl": "https://github.com/zeusxx/dsh-ink-celadon/blob/main/THIRD-PARTY-NOTICES.md",
+  "attribution": "Palette adapted from OnePage by 一页清 (ivaneye), MIT · https://github.com/ivaneye/OnePage",
+  "preview": { "light": "preview/light.jpg", "dark": "preview/dark.jpg" },
+  "contributes": { "stylesheet": "skin.css", "patches": "patches.css" }
+}
