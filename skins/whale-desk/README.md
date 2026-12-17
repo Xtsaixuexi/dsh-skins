@@ -25,18 +25,16 @@ the separate DSH pet plugin; this package does not bundle pet animations.
 
 Whale Desk is an unofficial fan work for personal, non-commercial use only. It is unaffiliated with the DSH skin market repository and DeepSeek. Character rights remain with their respective creators, 上善 (original Whale-chan design) and ZipZipPipe (maid redesign). Contributor and maintainer Xtsaixuexi assumes copyright and compliance responsibility. The market repository provides distribution only.
 
-[Native screenshots](https://github.com/Xtsaixuexi/whale-desk-skin/tree/main/evidence/native/review-20261117) show both themes on the home and chat screens with pets disabled and the personal sidebar collapsed.
+[Desktop screenshots in PR #122](https://github.com/zhu1090093659/dsh-skins/pull/122) show Whale Desk in both themes on Windows with DSH 0.3.0-rc.3 and Skin Center 0.4.28.
 
 ## Preview and validation
 
 ![Light static preview](preview/light.jpg)
 ![Dark static preview](preview/dark.jpg)
 
-These previews use the shipped CSS and fictional data; they are not native DSH
-screenshots. Native smoke checks used Windows, DSH 0.2.1-rc.2 and Skin Center
-0.4.8. The companion repository records tested cases and remaining limits:
-[testing report](https://github.com/Xtsaixuexi/whale-desk-skin/blob/49393145619740a0d611176aafd7324460dde9e6/skins/whale-desk/TESTING.md).
-CSS regression also covers the 0.4.8 and 0.4.16 safety transformations.
+The two static previews use sample data. Browser regression tests cover the native tooltip label, the collapsed sidebar at 650 px, message action rows and settings illustrations. The responsive tests use dsh-web-all 0.4.28 styles and simulated pages.
+
+The package includes two full WOFF2 fonts. The 13 inherited illustrations use WebP inside SVG frames at their original dimensions.
 
 ## Customize and credits
 

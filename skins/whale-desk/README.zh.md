@@ -23,17 +23,16 @@ Whale Desk 1.1.3 是 DSH 的非官方水彩小书桌皮肤，基于 Alphazerolan
 
 鲸伴 · 水彩小书桌是非官方同人二创，仅供个人非商业使用，与 DSH 皮肤市场仓库及 DeepSeek 官方无关。角色权利归原权利人所有，鲸鱼娘原始设计归上善，女仆再设计归 ZipZipPipe。版权与合规责任由贡献者承担，本仓库仅作分发。贡献者及维护者为 Xtsaixuexi。
 
-[实机截图](https://github.com/Xtsaixuexi/whale-desk-skin/tree/main/evidence/native/review-20261117)包含浅色和深色首页及聊天页。截图时已关闭桌宠并收起个人侧栏。
+[投稿 #122 的实机截图](https://github.com/zhu1090093659/dsh-skins/pull/122)展示了 Windows 上 DSH 0.3.0-rc.3 与皮肤中心 0.4.28 的浅色、深色效果。
 
 ## 预览与验证
 
 ![浅色静态预览](preview/light.jpg)
 ![深色静态预览](preview/dark.jpg)
 
-图片使用随包 CSS 和虚构数据渲染，属于静态示例。Windows / DSH
-0.2.1-rc.2 / Skin Center 0.4.8 已完成部分真实操作检查；隔离浏览器还
-检查了 Skin Center 0.4.8、0.4.16 转换后的 CSS。
-具体通过项和未测范围以[测试记录](https://github.com/Xtsaixuexi/whale-desk-skin/blob/49393145619740a0d611176aafd7324460dde9e6/skins/whale-desk/TESTING.md)为准。
+以上两张是使用示例数据渲染的静态预览。浏览器回归检查覆盖原生提示框、650 像素窄屏侧栏收起、消息操作栏和设置插画。窄屏检查使用 dsh-web-all 0.4.28 样式与模拟页面。
+
+两款字体均保留完整字符集，使用 WOFF2 格式。13 张沿用插画以原尺寸 WebP 嵌入 SVG。
 
 ## DIY 与许可
 
