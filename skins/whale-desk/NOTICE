@@ -1,0 +1,78 @@
+Whale Desk / 鲸伴 · 水彩小书桌 1.1.3
+Whale Desk author and maintainer: Xtsaixuexi.
+Copyright 2026 Xtsaixuexi for the Whale Desk-specific code and design changes.
+The author confirms this is their own derivative project, based on DIY Journal
+1.14.1 by Alphazerolan. Upstream work and third-party rights retain their credits.
+New wallpaper and watercolor vignette: OpenAI image generation, 2026-10-21.
+New cream/wood/mauve palette, vector materials, typography and offline configuration tools.
+The 13 inherited illustrations keep their original dimensions and use WebP
+inside adapted SVG frames. The home wallpaper remains the original PNG.
+The home illustration is assets/desk/home.png. The skin uses CSS and native
+state selectors. No executable hooks, local pets or account data are included.
+
+FAN WORK AND RESPONSIBILITY / 同人作品与责任
+
+鲸伴 · 水彩小书桌是非官方同人二创，仅供个人非商业使用，与 DSH 皮肤市场仓库及 DeepSeek 官方无关。角色权利归原权利人所有，鲸鱼娘原始设计归上善，女仆再设计归 ZipZipPipe。版权与合规责任由贡献者承担，本仓库仅作分发。贡献者及维护者为 Xtsaixuexi。
+
+Whale Desk is an unofficial fan work for personal, non-commercial use only. It is unaffiliated with the DSH skin market repository and DeepSeek. Character rights remain with their respective creators, 上善 (original Whale-chan design) and ZipZipPipe (maid redesign). Contributor and maintainer Xtsaixuexi assumes copyright and compliance responsibility. The market repository provides distribution only.
+
+UPSTREAM CREDITS / 上游署名
+DIY Journal 1.14.1 by Alphazerolan, commit e68820404ee7183b0f9b15d7dd444b9f48e03071.
+The upstream collection contains 14 illustrations generated with ChatGPT on
+2026-10-21. This package retains 13 in assets/diy-generated/ and uses a new
+watercolor desk for the home screen. See ARTWORK.json for sources and hashes.
+上游共 14 张主题插画，本包沿用其中 13 张，首页使用新绘制的水彩书桌。
+13 张沿用插画以原尺寸转为 WebP 并嵌入 SVG，首页仍使用原始 PNG。
+配图来源、编码参数、原始 PNG 与随包文件的哈希见 ARTWORK.json。
+
+CHARACTER ATTRIBUTION / 角色署名
+Character / 角色：DeepSeek 鲸鱼娘（大肥鱼）/ Whale-chan，蓝发女仆二创形象。
+
+1. 原始角色设计 / Original character design: 上善
+   https://www.pixiv.net/users/62155430
+   鲸鱼娘的原始角色形象。 / The original whale-girl character design.
+
+2. DeepSeek 女仆再设计 / DeepSeek maid redesign: ZipZipPipe
+   https://www.pixiv.net/users/18604994
+   在鲸鱼娘形象基础上加入 DeepSeek 元素的女仆设计，使用 GPT Image 2 生成。
+   The maid redesign incorporating DeepSeek elements, generated with GPT Image 2.
+
+3. 上游 DIY Journal 皮肤制作 / Upstream DIY Journal skin: Alphazerolan
+   https://github.com/Alphazerolan/diy-journal-skin
+   基于上述形象参考，使用 ChatGPT 为手账本各区域分别生成 14 张主题插画，
+   并完成布局、装饰和皮肤适配；未复制其他皮肤的插画文件。
+   Created 14 separately themed illustrations with ChatGPT using the character
+   references above, then arranged and integrated them into this journal skin.
+   Illustration files from other skins are not included.
+
+署名资料 / Attribution record:
+https://github.com/Small-tailqwq/dsh-deep-whale/blob/main/maid-atelier/NOTICE
+形象参考 / Visual reference:
+https://www.bilibili.com/video/BV16qhJ6qEHG/
+
+DECORATIVE ASSETS / 装饰素材
+Paper, tape, frames, doodles and hand-lettered headings are project-created SVGs or
+ChatGPT-generated raster decorations, some manually arranged or refined. They are
+not the previous Koe illustrations. No Koe photos, personal input photographs,
+Archive folders, reference screenshot or video frames are included in this package.
+The DeepSeek name and whale mark identify the host application; no affiliation or
+ownership of its marks is claimed.
+
+FONTS / 字体
+Both fonts use the full WOFF2 web builds from diy-journal in dsh-skins
+at commit 4f7111399626015c29a1f4709d8818ea9c48023c. No glyphs were subsetted.
+两款字体均使用完整的 WOFF2 网页字体，保留原字符集与随附的 OFL 许可。
+
+LXGW WenKai: Copyright LXGW and Klee Project Authors; SIL Open Font License 1.1.
+https://github.com/lxgw/LxgwWenKai
+Full license: assets/LXGWWenKai-OFL.txt
+Long Cang: Copyright 2018 The Long Cang Project Authors; SIL Open Font License 1.1.
+https://github.com/googlefonts/longcang
+Full license: assets/LongCang-OFL-v215.txt
+
+LICENSE SCOPE / 许可范围
+代码和文档适用 MIT 许可。角色、插画、字体与商标各自保留原有权利。
+署名、生成方式和截图均不授予第三方角色或插画的再分发权。
+The MIT license covers project code and documentation. Artwork, characters,
+fonts and trademarks retain their respective terms. Credits, image generation
+and screenshots confer no redistribution rights in third-party artwork or characters.
