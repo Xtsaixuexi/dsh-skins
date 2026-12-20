@@ -143,6 +143,21 @@ export function shellRenderingCss(): string {
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
     }
+    ${scoped('[data-slot="conversation.input.dock"] > .timeline-dock.timeline-dock.timeline-dock')},
+    ${scoped('[data-slot="conversation.input.dock"] > [data-slot-item] > .timeline-dock.timeline-dock.timeline-dock')} {
+      /* The timeline dock spans the composer seat and centers its own rounded
+         bar inside that outer section. Painting the section as an accessory
+         creates a wider opaque plate than the composer card (issue #2147).
+         Reset only the outer surface so the native inner bar stays the single
+         painted layer. The repeated stable class raises specificity above the
+         generic accessory heads and catalog-skin dock selectors loaded later. */
+      background: transparent !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
     ${scoped('[data-phase="active"] [data-slot="conversation.composer.dock"] + *')} {
       /* Dropping blur on the sibling seat only (issue #1757 / dsh-skins#21). The
          adjacent sibling head added for #1715 lands on ContextMeter's seat

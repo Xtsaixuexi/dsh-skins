@@ -244,6 +244,44 @@ describe('shared shell rendering adapter (#954)', () => {
     expect(css).not.toContain('[data-queue-dock] > *')
   })
 
+  it('keeps the timeline dock outer shell transparent around its native bar (issue #2147)', () => {
+    const css = shellRenderingCss()
+    const shape = '.timeline-dock.timeline-dock.timeline-dock'
+    expect(css).toContain(`[data-slot="conversation.input.dock"] > ${shape}`)
+    expect(css).toContain(`[data-slot="conversation.input.dock"] > [data-slot-item] > ${shape}`)
+    const matches = [...css.matchAll(/([^{}]*\.timeline-dock(?:\.timeline-dock){2}[^{}]*)\{([^}]*)\}/gs)]
+    expect(matches).toHaveLength(1)
+    const declarations = matches[0][2]
+    expect(declarations).toContain('background: transparent !important;')
+    expect(declarations).toContain('border: 0 !important;')
+    expect(declarations).toContain('border-radius: 0 !important;')
+    expect(declarations).toContain('box-shadow: none !important;')
+    expect(declarations).toContain('backdrop-filter: none !important;')
+    expect(declarations).toContain('-webkit-backdrop-filter: none !important;')
+    expect(css).not.toContain('.timeline-dock-bar')
+  })
+
+  it('keeps the active timeline outer dock free of accessory surface geometry (issue #2147)', () => {
+    const previousSkin = document.documentElement.getAttribute('data-dsh-skin')
+    document.head.innerHTML = ''
+    document.body.innerHTML = '<div data-phase="active"><div data-slot="conversation.input.dock"><div data-slot-item><section class="timeline-dock"><div class="timeline-dock-bar"></div></section></div></div></div>'
+    document.documentElement.setAttribute('data-dsh-skin', 'claude')
+    try {
+      const style = document.createElement('style')
+      style.textContent = shellRenderingCss()
+      document.head.appendChild(style)
+      const computed = getComputedStyle(document.querySelector<HTMLElement>('.timeline-dock')!)
+      expect(computed.borderRadius).toBe('0px')
+      expect(computed.boxShadow).toBe('none')
+      expect(computed.backdropFilter).toBe('none')
+    } finally {
+      document.head.innerHTML = ''
+      document.body.innerHTML = ''
+      if (previousSkin === null) document.documentElement.removeAttribute('data-dsh-skin')
+      else document.documentElement.setAttribute('data-dsh-skin', previousSkin)
+    }
+  })
+
   it('user with the right sidebar closed sees no painted panel shell (dsh 0.1.7 phantom column)', () => {
     // Given the shared shell-rendering stylesheet
     const css = shellRenderingCss()
