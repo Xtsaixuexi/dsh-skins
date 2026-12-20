@@ -11,7 +11,7 @@ native sidebar, conversation and workspace layout.
 
 ## Install and update
 
-Skin manifest v2, version 1.1.3. Copy this whole directory to
+Skin manifest v2, version 1.1.4. Copy this whole directory to
 `$DSH_HOME/skins/whale-desk` (default: `~/.dsh/skins/whale-desk`), then choose
 Whale Desk in Settings > Skins. No build, Node.js or Python is needed to use it.
 Back up personal edits first. After replacing an active skin's files, switch to
@@ -25,14 +25,16 @@ the separate DSH pet plugin; this package does not bundle pet animations.
 
 Whale Desk is an unofficial fan work for personal, non-commercial use only. It is unaffiliated with the DSH skin market repository and DeepSeek. Character rights remain with their respective creators, 上善 (original Whale-chan design) and ZipZipPipe (maid redesign). Contributor and maintainer Xtsaixuexi assumes copyright and compliance responsibility. The market repository provides distribution only.
 
-[Desktop screenshots in PR #122](https://github.com/zhu1090093659/dsh-skins/pull/122) show Whale Desk in both themes on Windows with DSH 0.3.0-rc.3 and Skin Center 0.4.28.
+## Changes in 1.1.4
+
+Restores styling for notifications, permission dialogs, file icons and right sidebar tabs. Collapsing the sidebar hides its decorative layer. The selected session uses a gold paper plane. Other running sessions use blue planes. The planes stay still when reduced motion is enabled.
 
 ## Preview and validation
 
-![Light static preview](preview/light.jpg)
-![Dark static preview](preview/dark.jpg)
+![Light desktop preview](preview/light.jpg)
+![Dark desktop preview](preview/dark.jpg)
 
-The two static previews use sample data. Browser regression tests cover the native tooltip label, the collapsed sidebar at 650 px, message action rows and settings illustrations. The responsive tests use dsh-web-all 0.4.28 styles and simulated pages.
+The two desktop previews use sample data. Browser regression tests cover the native tooltip label, the collapsed sidebar at 650 px, message action rows and settings illustrations. The responsive tests use dsh-web-all 0.4.28 styles and simulated pages.
 
 The package includes two full WOFF2 fonts. The 13 inherited illustrations use WebP inside SVG frames at their original dimensions.
 
